@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Driver Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--purple:#7138e8;--cyan:#08b9d5;--pink:#ef5ba1;--orange:#ff9d45;--green:#16b98a;--bg:#f4f1ff;--ink:#292047;--muted:#89839f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:245px;padding:25px 17px;overflow-y:auto;background:linear-gradient(160deg,#211044,#48218e 65%,#7138e8);color:white;z-index:10}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px;margin:4px 10px 5px}.logo span{color:#69e5ed}
+.tagline{font-size:10px;color:#c7b8e8;margin:0 10px 29px;letter-spacing:2px}
+.nav-label{color:#b7a4dd;font-size:10px;letter-spacing:1.7px;padding:15px 11px 9px}
+.nav a{display:flex;gap:12px;align-items:center;padding:12px;margin:4px 0;border-radius:11px;text-decoration:none;color:#e4dafa;font-size:13px}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#9a63ff,#7043d9);color:white}
+.nav .ico{width:22px;font-size:17px;text-align:center}
+.main{margin-left:245px;padding:28px 32px 45px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.breadcrumb{font-size:12px;color:var(--muted)}.profile{background:white;padding:9px 15px;border-radius:30px;font-size:12px}
+.hero{padding:30px;border-radius:23px;color:white;background:radial-gradient(circle at 85% 15%,#ffffff35,transparent 26%),linear-gradient(110deg,#5422a8,#8747e9 55%,#e15cba);display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 13px 35px #7244ca35}
+.hero h1{font-size:clamp(24px,3vw,34px);margin:10px 0}.hero p{font-size:13px;color:#eee0ff;max-width:550px;line-height:1.7}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#e6d5ff}.hero-icon{font-size:75px}
+.hero-pill{display:inline-block;padding:7px 12px;border:1px solid #ffffff55;border-radius:20px;font-size:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin:23px 0}
+.kpi{border-radius:18px;padding:20px;color:white;min-height:135px;box-shadow:0 9px 23px #432a7019}
+.kpi:nth-child(1){background:linear-gradient(135deg,#7040df,#a35bf2)}
+.kpi:nth-child(2){background:linear-gradient(135deg,#08a9c7,#41d5d5)}
+.kpi:nth-child(3){background:linear-gradient(135deg,#f18a38,#ffc05a)}
+.kpi:nth-child(4){background:linear-gradient(135deg,#dc4f9d,#f27db9)}
+.kpi-icon{font-size:22px}.kpi-label{font-size:11px;opacity:.9;margin-top:13px}.kpi-value{font-size:25px;font-weight:800;margin-top:5px}.kpi-note{font-size:10px;opacity:.85;margin-top:5px}
+.panel{background:white;border-radius:18px;padding:21px;box-shadow:0 5px 23px #38215e0a;min-width:0}
+.section-title{font-size:17px;font-weight:800;margin:0 0 5px}.section-sub{font-size:11px;color:var(--muted);margin-bottom:17px}
+.charts{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:19px}.chart-wrap{height:270px;position:relative}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.insight{border-radius:15px;padding:17px;background:linear-gradient(130deg,#eee7ff,#faf6ff);border-left:4px solid var(--purple)}
+.insight:nth-child(2){background:linear-gradient(130deg,#e0faff,#f5feff);border-color:var(--cyan)}
+.insight:nth-child(3){background:linear-gradient(130deg,#fff0e1,#fffaf4);border-color:var(--orange)}
+.insight b{font-size:12px}.insight p{font-size:11px;color:#706987;line-height:1.6;margin:7px 0 0}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:7px}
+.field input,.field select{width:100%;border:1px solid #e5e0ef;border-radius:10px;padding:11px;outline:none;font-size:12px;background:#fcfbff;color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7138e815}
+.form-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:0;padding:11px 17px;border-radius:10px;font-weight:700;cursor:pointer;font-size:11px}
+.btn-primary{background:linear-gradient(100deg,#7138e8,#a34fe8);color:white}.btn-light{background:#f0ebfa;color:#6341a4}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px)}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.search{padding:10px 13px;border:1px solid #e5e0ef;border-radius:10px;outline:none;min-width:210px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1000px}
+th{background:#f6f3fc;color:#77718e;font-size:10px;text-align:left;padding:13px 11px}
+td{padding:14px 11px;border-bottom:1px solid #f0edf5;font-size:11px}
+tr:hover td{background:#fcfaff}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;background:#e2f8ef;color:#15946b}
+.action{border:0;border-radius:7px;padding:6px 9px;cursor:pointer;margin:2px;font-size:10px}
+.edit{background:#eee8ff;color:#7544c9}.delete{background:#fff0f1;color:#d34c62}
+.cost-highlight{font-weight:800;color:#7040d7}
+.notice{font-size:11px;color:#756b90;background:#f7f3ff;padding:12px;border-radius:10px;margin-top:12px;line-height:1.6}
+.empty{padding:25px;text-align:center;color:#89839f}footer{text-align:center;color:#a29bb2;font-size:10px;padding:30px 0 5px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{position:relative;width:100%;height:auto;max-height:300px}.main{margin-left:0;padding:20px 14px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.insights{grid-template-columns:1fr}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:14px;min-height:120px}.kpi-value{font-size:20px}.form-grid{grid-template-columns:1fr}.hero{padding:21px}.hero-icon{font-size:42px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="logo">LOGI<span>WISE</span></div>
+<div class="tagline">INTELLIGENT LOGISTICS</div>
+<div class="nav-label">MAIN WORKSPACE</div>
+<nav class="nav">
+<a href="/"><span class="ico">◈</span> Overview Dashboard</a>
+<a href="/pages/shipments.html"><span class="ico">📦</span> Shipments</a>
+<a href="/pages/expenses.html"><span class="ico">💳</span> Expenses</a>
+<a href="/pages/fuel.html"><span class="ico">⛽</span> Fuel Intelligence</a>
+<a href="/pages/routes.html"><span class="ico">🛣️</span> Route Intelligence</a>
+<a href="/pages/vehicles.html"><span class="ico">🚚</span> Vehicle Intelligence</a>
+</nav>
+<div class="nav-label">COST ANALYTICS</div>
+<nav class="nav">
+<a class="active" href="/pages/drivers.html"><span class="ico">👨‍✈️</span> Driver Intelligence</a>
+<a href="/pages/operational-expenses.html"><span class="ico">🛤️</span> Toll Analysis</a>
+<a href="/pages/leakage.html"><span class="ico">🔍</span> Cost Leakage</a>
+<a href="/pages/delivery.html"><span class="ico">⏱️</span> Delivery Performance</a>
+<a href="/pages/profitability.html"><span class="ico">📈</span> Profitability</a>
+<a href="/pages/trends.html"><span class="ico">📊</span> Trends & Comparison</a>
+<a href="/pages/reports.html"><span class="ico">📑</span> Reports Centre</a>
+<a href="/pages/settings.html"><span class="ico">⚙️</span> Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<div class="breadcrumb">LOGIWISE / Cost Analytics / Driver Intelligence</div>
+<div class="profile">👤 Administrator &nbsp; ● Online</div>
+</div>
+
+<section class="hero">
+<div>
+<span class="hero-pill">✦ SMART DRIVER ANALYTICS</span>
+<div class="eyebrow" style="margin-top:15px">WORKFORCE COST OPTIMIZATION</div>
+<h1>Driver Intelligence Centre 👨‍✈️</h1>
+<p>Understand workforce costs, monitor delivery productivity, compare driver performance and discover opportunities to improve fleet operations.</p>
+</div>
+<div class="hero-icon">🧑‍✈️</div>
+</section>
+
+<section class="kpis">
+<div class="kpi"><div class="kpi-icon">👨‍✈️</div><div class="kpi-label">REGISTERED DRIVERS</div><div class="kpi-value" id="totalDrivers">0</div><div class="kpi-note">Driver workforce</div></div>
+<div class="kpi"><div class="kpi-icon">💰</div><div class="kpi-label">TOTAL MONTHLY PAYROLL</div><div class="kpi-value" id="totalPayroll">₹0</div><div class="kpi-note">Salary + allowance + bonus</div></div>
+<div class="kpi"><div class="kpi-icon">📦</div><div class="kpi-label">TOTAL DELIVERIES</div><div class="kpi-value" id="totalDeliveries">0</div><div class="kpi-note">Recorded deliveries</div></div>
+<div class="kpi"><div class="kpi-icon">🏆</div><div class="kpi-label">TOP PERFORMER</div><div class="kpi-value" id="topDriver" style="font-size:17px">—</div><div class="kpi-note">Most recorded deliveries</div></div>
+</section>
+
+<div class="charts">
+<section class="panel">
+<h3 class="section-title">💰 Driver Payroll Comparison</h3>
+<div class="section-sub">Monthly salary, allowances and bonuses</div>
+<div class="chart-wrap"><canvas id="payrollChart"></canvas></div>
+</section>
+<section class="panel">
+<h3 class="section-title">📦 Delivery Performance</h3>
+<div class="section-sub">Recorded deliveries by driver</div>
+<div class="chart-wrap"><canvas id="deliveryChart"></canvas></div>
+</section>
+</div>
+
+<div class="insights">
+<div class="insight"><b>🏆 Performance Leader</b><p id="leaderInsight">Register drivers to identify the delivery performance leader.</p></div>
+<div class="insight"><b>💳 Payroll Overview</b><p id="payrollInsight">Payroll insights will appear here.</p></div>
+<div class="insight"><b>🛣️ Distance Analysis</b><p id="distanceInsight">Driver distance information will appear here.</p></div>
+</div>
+
+<section class="panel" style="margin-bottom:19px">
+<h3 class="section-title">➕ Register / Update Driver</h3>
+<div class="section-sub">Create a driver profile and record workforce costs.</div>
+
+<form id="driverForm">
+<input type="hidden" id="driverId">
+<div class="form-grid">
+<div class="field"><label>Driver Code *</label><input id="driverCode" placeholder="DRV-001" required></div>
+<div class="field"><label>Driver Name *</label><input id="driverName" placeholder="Driver full name" required></div>
+<div class="field"><label>Phone Number</label><input id="phoneNumber" placeholder="Mobile number"></div>
+<div class="field"><label>License Number</label><input id="licenseNumber" placeholder="Driving license number"></div>
+<div class="field"><label>License Type</label><select id="licenseType"><option value="Heavy Vehicle">Heavy Vehicle</option><option value="Light Motor Vehicle">Light Motor Vehicle</option><option value="Transport">Transport</option><option value="Other">Other</option></select></div>
+<div class="field"><label>Joining Date</label><input type="date" id="joiningDate"></div>
+<div class="field"><label>Monthly Salary (₹)</label><input type="number" id="salary" min="0" step="0.01" value="0"></div>
+<div class="field"><label>Monthly Allowance (₹)</label><input type="number" id="allowance" min="0" step="0.01" value="0"></div>
+<div class="field"><label>Bonus (₹)</label><input type="number" id="bonus" min="0" step="0.01" value="0"></div>
+<div class="field"><label>Total Deliveries</label><input type="number" id="deliveries" min="0" step="1" value="0"></div>
+<div class="field"><label>Total Distance (KM)</label><input type="number" id="distance" min="0" step="0.1" value="0"></div>
+<div class="field"><label>Driver Status</label><select id="driverStatus"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="ON_LEAVE">On Leave</option></select></div>
+</div>
+<div class="notice">💡 Payroll estimate = monthly salary + allowance + bonus. Cost per delivery is calculated from recorded payroll and delivery count. It is an estimate, not a full accounting figure.</div>
+<div class="form-actions">
+<button class="btn btn-primary" type="submit" id="saveButton">✦ Register Driver</button>
+<button class="btn btn-light" type="button" onclick="resetForm()">↺ Clear Form</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<div class="toolbar">
+<div><h3 class="section-title">👨‍✈️ Driver Registry</h3><div class="section-sub" style="margin:5px 0 0">Live driver records from MySQL</div></div>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<input class="search" id="searchInput" placeholder="Search drivers...">
+<button class="btn btn-light" onclick="exportCSV()">⬇ Export CSV</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>DRIVER CODE</th><th>DRIVER NAME</th><th>PHONE</th><th>LICENSE</th><th>SALARY</th><th>ALLOWANCE</th><th>BONUS</th><th>DELIVERIES</th><th>DISTANCE</th><th>COST / DELIVERY</th><th>STATUS</th><th>ACTIONS</th>
+</tr></thead>
+<tbody id="driverTable"><tr><td colspan="12" class="empty">Loading driver records...</td></tr></tbody>
+</table>
+</div>
+</section>
+<footer>LOGIWISE • Intelligent Logistics Cost Analysis & Optimization System</footer>
+</main>
+
+<script>
+const API="/api/v1/drivers";
+const CSRF_API="/api/auth/csrf";
+
+let drivers=[];
+let payrollChart=null;
+let deliveryChart=null;
+let csrfData=null;
+
+const money=value=>"₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+
+const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+
+const num=id=>Number(document.getElementById(id).value)||0;
+
+/* Obtain a fresh CSRF token before every write operation. */
+async function getCsrfHeaders(){
+
+ const response=await fetch(CSRF_API,{
+  method:"GET",
+  credentials:"same-origin",
+  cache:"no-store"
+ });
+
+ if(!response.ok){
+  throw new Error("Unable to obtain security token. Please log in again and refresh the page.");
+ }
+
+ csrfData=await response.json();
+
+ if(!csrfData.token||!csrfData.headerName){
+  throw new Error("Security token is missing. Refresh the page and try again.");
+ }
+
+ return {
+  "Content-Type":"application/json",
+  [csrfData.headerName]:csrfData.token
+ };
+}
+
+/* Read an API response safely, including non-JSON error responses. */
+async function readResponse(response){
+
+ const text=await response.text();
+
+ if(!text)return null;
+
+ try{
+  return JSON.parse(text);
+ }catch{
+  return text;
+ }
+}
+
+function getErrorMessage(result,fallback){
+
+ if(typeof result==="string"&&result.trim()){
+  return result;
+ }
+
+ if(result&&typeof result==="object"){
+  return result.message||result.error||fallback;
+ }
+
+ return fallback;
+}
+
+async function loadDrivers(){
+
+ const table=document.getElementById("driverTable");
+
+ try{
+
+  const response=await fetch(API,{
+   method:"GET",
+   credentials:"same-origin",
+   headers:{"Accept":"application/json"}
+  });
+
+  const result=await readResponse(response);
+
+  if(!response.ok){
+   throw new Error(getErrorMessage(result,"Unable to load drivers. HTTP "+response.status));
+  }
+
+  if(!Array.isArray(result)){
+   throw new Error("The driver API did not return a valid driver list. Please check your login session.");
+  }
+
+  drivers=result;
+  render();
+
+ }catch(error){
+
+  table.innerHTML='<tr><td colspan="12" class="empty">'+safe(error.message)+'</td></tr>';
+
+  console.error("Driver loading error:",error);
+ }
+}
+
+function payroll(d){
+ return Number(d.monthlySalary||0)+Number(d.allowance||0)+Number(d.bonus||0);
+}
+
+function render(){
+
+ const totalPayroll=drivers.reduce((sum,d)=>sum+payroll(d),0);
+ const totalDeliveries=drivers.reduce((sum,d)=>sum+Number(d.totalDeliveries||0),0);
+ const totalDistance=drivers.reduce((sum,d)=>sum+Number(d.totalDistanceKm||0),0);
+
+ document.getElementById("totalDrivers").textContent=drivers.length;
+ document.getElementById("totalPayroll").textContent=money(totalPayroll);
+ document.getElementById("totalDeliveries").textContent=totalDeliveries.toLocaleString("en-IN");
+
+ const ranked=[...drivers].sort((a,b)=>Number(b.totalDeliveries||0)-Number(a.totalDeliveries||0));
+ const leader=ranked.length&&Number(ranked[0].totalDeliveries||0)>0?ranked[0]:null;
+
+ document.getElementById("topDriver").textContent=leader?leader.driverName:"—";
+
+ document.getElementById("leaderInsight").textContent=leader
+  ?leader.driverName+" has the highest recorded delivery count: "+leader.totalDeliveries+"."
+  :"Add delivery records to identify the performance leader.";
+
+ document.getElementById("payrollInsight").textContent=drivers.length
+  ?"Total recorded monthly payroll is "+money(totalPayroll)+". Average per registered driver: "+money(totalPayroll/drivers.length)+"."
+  :"Payroll insights will appear here.";
+
+ document.getElementById("distanceInsight").textContent=drivers.length
+  ?"The registered drivers have recorded a combined distance of "+totalDistance.toLocaleString("en-IN")+" km."
+  :"Driver distance information will appear here.";
+
+ const search=document.getElementById("searchInput").value.toLowerCase();
+
+ const filtered=drivers.filter(d=>
+  [d.driverCode,d.driverName,d.phoneNumber,d.licenseNumber,d.driverStatus]
+  .some(value=>String(value||"").toLowerCase().includes(search))
+ );
+
+ const table=document.getElementById("driverTable");
+
+ if(!filtered.length){
+
+  table.innerHTML='<tr><td colspan="12" class="empty">No matching driver records found.</td></tr>';
+
+ }else{
+
+  table.innerHTML=filtered.map(d=>{
+
+   const count=Number(d.totalDeliveries||0);
+   const cost=count>0?payroll(d)/count:null;
+
+   return `<tr>
+   <td><b>${safe(d.driverCode)}</b></td>
+   <td>${safe(d.driverName)}</td>
+   <td>${safe(d.phoneNumber||"—")}</td>
+   <td>${safe(d.licenseNumber||"—")}</td>
+   <td>${money(d.monthlySalary)}</td>
+   <td>${money(d.allowance)}</td>
+   <td>${money(d.bonus)}</td>
+   <td>${count}</td>
+   <td>${Number(d.totalDistanceKm||0).toLocaleString("en-IN")} km</td>
+   <td class="cost-highlight">${cost===null?"—":money(cost)}</td>
+   <td><span class="status">${safe(d.driverStatus||"ACTIVE")}</span></td>
+   <td>
+    <button class="action edit" onclick="editDriver(${Number(d.id)})">Edit</button>
+    <button class="action delete" onclick="deleteDriver(${Number(d.id)})">Delete</button>
+   </td>
+   </tr>`;
+
+  }).join("");
+ }
+
+ drawCharts();
+}
+
+function drawCharts(){
+
+ if(payrollChart)payrollChart.destroy();
+ if(deliveryChart)deliveryChart.destroy();
+
+ payrollChart=new Chart(document.getElementById("payrollChart"),{
+  type:"bar",
+  data:{
+   labels:drivers.map(d=>d.driverName),
+   datasets:[
+    {label:"Salary",data:drivers.map(d=>Number(d.monthlySalary||0)),backgroundColor:"#8751e8",borderRadius:5},
+    {label:"Allowance",data:drivers.map(d=>Number(d.allowance||0)),backgroundColor:"#08b9d5",borderRadius:5},
+    {label:"Bonus",data:drivers.map(d=>Number(d.bonus||0)),backgroundColor:"#f29b45",borderRadius:5}
+   ]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{position:"bottom"}},
+   scales:{y:{beginAtZero:true}}
+  }
+ });
+
+ deliveryChart=new Chart(document.getElementById("deliveryChart"),{
+  type:"doughnut",
+  data:{
+   labels:drivers.map(d=>d.driverName),
+   datasets:[{
+    data:drivers.map(d=>Number(d.totalDeliveries||0)),
+    backgroundColor:["#8050e9","#10bdd0","#ff9d45","#e65a9f","#16b98a","#6b83e8"],
+    borderWidth:2,
+    borderColor:"#fff"
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{position:"bottom"}}
+  }
+ });
+}
+
+/* CREATE AND UPDATE DRIVER */
+document.getElementById("driverForm").addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ const id=document.getElementById("driverId").value;
+
+ const data={
+  driverCode:document.getElementById("driverCode").value.trim(),
+  driverName:document.getElementById("driverName").value.trim(),
+  phoneNumber:document.getElementById("phoneNumber").value.trim(),
+  licenseNumber:document.getElementById("licenseNumber").value.trim(),
+  licenseType:document.getElementById("licenseType").value,
+  joiningDate:document.getElementById("joiningDate").value||null,
+  monthlySalary:num("salary"),
+  allowance:num("allowance"),
+  bonus:num("bonus"),
+  totalDeliveries:num("deliveries"),
+  totalDistanceKm:num("distance"),
+  driverStatus:document.getElementById("driverStatus").value
+ };
+
+ const saveButton=document.getElementById("saveButton");
+ saveButton.disabled=true;
+ saveButton.textContent="Saving...";
+
+ try{
+
+  const csrfHeaders=await getCsrfHeaders();
+
+  const response=await fetch(id?API+"/"+id:API,{
+   method:id?"PUT":"POST",
+   credentials:"same-origin",
+   headers:csrfHeaders,
+   body:JSON.stringify(data)
+  });
+
+  const result=await readResponse(response);
+
+  if(!response.ok){
+   throw new Error(getErrorMessage(result,"Unable to save driver. HTTP "+response.status));
+  }
+
+  alert(id?"Driver updated successfully!":"Driver registered successfully!");
+
+  resetForm();
+  await loadDrivers();
+
+ }catch(error){
+
+  console.error("Driver save error:",error);
+  alert("Error: "+error.message);
+
+ }finally{
+
+  saveButton.disabled=false;
+  saveButton.textContent=document.getElementById("driverId").value
+   ?"✦ Update Driver"
+   :"✦ Register Driver";
+ }
+});
+
+/* EDIT DRIVER */
+function editDriver(id){
+
+ const d=drivers.find(item=>Number(item.id)===Number(id));
+
+ if(!d)return;
+
+ document.getElementById("driverId").value=d.id;
+ document.getElementById("driverCode").value=d.driverCode||"";
+ document.getElementById("driverName").value=d.driverName||"";
+ document.getElementById("phoneNumber").value=d.phoneNumber||"";
+ document.getElementById("licenseNumber").value=d.licenseNumber||"";
+ document.getElementById("licenseType").value=d.licenseType||"Heavy Vehicle";
+ document.getElementById("joiningDate").value=d.joiningDate||"";
+ document.getElementById("salary").value=d.monthlySalary||0;
+ document.getElementById("allowance").value=d.allowance||0;
+ document.getElementById("bonus").value=d.bonus||0;
+ document.getElementById("deliveries").value=d.totalDeliveries||0;
+ document.getElementById("distance").value=d.totalDistanceKm||0;
+ document.getElementById("driverStatus").value=d.driverStatus||"ACTIVE";
+
+ document.getElementById("saveButton").textContent="✦ Update Driver";
+ document.getElementById("driverForm").scrollIntoView({behavior:"smooth"});
+}
+
+/* DELETE DRIVER */
+async function deleteDriver(id){
+
+ if(!confirm("Are you sure you want to delete this driver?"))return;
+
+ try{
+
+  const csrfHeaders=await getCsrfHeaders();
+
+  const response=await fetch(API+"/"+id,{
+   method:"DELETE",
+   credentials:"same-origin",
+   headers:csrfHeaders
+  });
+
+  const result=await readResponse(response);
+
+  if(!response.ok){
+   throw new Error(getErrorMessage(result,"Unable to delete driver. HTTP "+response.status));
+  }
+
+  alert("Driver deleted successfully!");
+  await loadDrivers();
+
+ }catch(error){
+
+  console.error("Driver delete error:",error);
+  alert("Error: "+error.message);
+ }
+}
+
+/* RESET FORM */
+function resetForm(){
+
+ document.getElementById("driverForm").reset();
+ document.getElementById("driverId").value="";
+ document.getElementById("saveButton").textContent="✦ Register Driver";
+}
+
+/* EXPORT CSV */
+function exportCSV(){
+
+ if(!drivers.length){
+  alert("No driver records available to export.");
+  return;
+ }
+
+ const headers=[
+  "Driver Code","Driver Name","Phone","License","License Type",
+  "Joining Date","Salary","Allowance","Bonus","Deliveries",
+  "Distance KM","Status"
+ ];
+
+ const rows=drivers.map(d=>[
+  d.driverCode,d.driverName,d.phoneNumber,d.licenseNumber,
+  d.licenseType,d.joiningDate,d.monthlySalary,d.allowance,
+  d.bonus,d.totalDeliveries,d.totalDistanceKm,d.driverStatus
+ ]);
+
+ const csv=[headers,...rows]
+  .map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(","))
+  .join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+
+ link.href=url;
+ link.download="LOGIWISE_Driver_Analysis.csv";
+ link.click();
+
+ URL.revokeObjectURL(url);
+}
+
+document.getElementById("searchInput").addEventListener("input",render);
+
+/* Load driver data when the page opens. */
+loadDrivers();
+</script>
+</body>
+</html>

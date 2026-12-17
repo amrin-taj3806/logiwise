@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Sign In</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080d20;
+    --panel: #111a35;
+    --purple: #8855ff;
+    --cyan: #18d8e8;
+    --muted: #9ba9c7;
+    --white: #ffffff;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.page {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 25px;
+    background: #0e1730;
+    box-shadow: 0 30px 100px rgba(0,0,0,0.5);
+}
+
+.left {
+    position: relative;
+    padding: 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(136,85,255,.3), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(24,216,232,.17), transparent 35%),
+        linear-gradient(145deg,#151b42,#101a37);
+}
+
+.left::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -130px;
+    top: 130px;
+}
+
+.left::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 1px solid rgba(24,216,232,.17);
+    border-radius: 50%;
+    right: -60px;
+    top: 195px;
+}
+
+.brand {
+    position: relative;
+    z-index: 2;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    background: linear-gradient(135deg,var(--purple),var(--cyan));
+    box-shadow: 0 8px 30px rgba(136,85,255,.4);
+}
+
+.brand small {
+    display: block;
+    margin: 13px 0 0 61px;
+    color: #bdc8e4;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.hero {
+    position: relative;
+    z-index: 2;
+    max-width: 430px;
+}
+
+.hero h1 {
+    font-size: clamp(34px,4vw,49px);
+    line-height: 1.15;
+    margin-bottom: 22px;
+    letter-spacing: -1.8px;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg,#a98aff,#27dce9);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: #b0bdd8;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.features {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #dce6ff;
+    font-size: 13px;
+}
+
+.feature span {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(136,85,255,.2);
+    color: #b69aff;
+}
+
+.footer {
+    position: relative;
+    z-index: 2;
+    color: #8392b3;
+    font-size: 11px;
+}
+
+.right {
+    padding: 65px 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12,20,43,.92);
+}
+
+.form-box {
+    width: 100%;
+    max-width: 390px;
+}
+
+.form-box h2 {
+    font-size: 31px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 36px;
+    line-height: 1.7;
+}
+
+.field {
+    margin-bottom: 22px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #d9e1f5;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap input {
+    width: 100%;
+    height: 53px;
+    padding: 0 16px;
+    border-radius: 11px;
+    border: 1px solid #2c395a;
+    outline: none;
+    background: #111d3a;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .25s;
+}
+
+.input-wrap input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(136,85,255,.13);
+}
+
+.input-wrap input::placeholder {
+    color: #68799e;
+}
+
+.toggle {
+    position: absolute;
+    right: 15px;
+    top: 17px;
+    cursor: pointer;
+    color: #a5b2ce;
+    font-size: 12px;
+    border: 0;
+    background: transparent;
+}
+
+.options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 5px 0 26px;
+    font-size: 11px;
+    color: #aab7d3;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.options a,
+.register a {
+    color: #a98aff;
+    text-decoration: none;
+}
+
+.submit {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-size: 12px;
+    cursor: pointer;
+    background: linear-gradient(100deg,#8051ed,#4b76ef,#13c9d9);
+    box-shadow: 0 12px 28px rgba(104,83,235,.25);
+    transition: .25s;
+}
+
+.submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(104,83,235,.4);
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    color: #ff9caa;
+    background: rgba(255,70,100,.1);
+    border: 1px solid rgba(255,70,100,.25);
+}
+
+.message.success {
+    display: block;
+    color: #8ef0cb;
+    background: rgba(50,220,160,.1);
+    border: 1px solid rgba(50,220,160,.25);
+}
+
+.register {
+    text-align: center;
+    margin-top: 27px;
+    font-size: 12px;
+    color: #9ba9c7;
+}
+
+@media(max-width:850px) {
+    .page {
+        grid-template-columns: 1fr;
+    }
+
+    .left {
+        padding: 35px;
+        min-height: 360px;
+    }
+
+    .right {
+        padding: 45px 30px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+}
+
+@media(max-width:480px) {
+    body {
+        padding: 10px;
+    }
+
+    .left {
+        padding: 28px;
+    }
+
+    .right {
+        padding: 35px 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="left">
+
+        <div class="brand">
+            <div class="logo">
+                <div class="logo-icon">L</div>
+                LOGIWISE
+            </div>
+
+            <small>Logistics Intelligence & Cost Optimization</small>
+        </div>
+
+        <div>
+            <div class="hero">
+                <h1>
+                    Smarter Logistics.<br>
+                    <span>Lower Costs.</span><br>
+                    Better Decisions.
+                </h1>
+
+                <p>
+                    Take control of your logistics operations with
+                    intelligent cost analysis, operational insights
+                    and data-driven decision making.
+                </p>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <span>✦</span>
+                    Intelligent Cost Analysis
+                </div>
+
+                <div class="feature">
+                    <span>↗</span>
+                    Real-Time Operational Insights
+                </div>
+
+                <div class="feature">
+                    <span>◎</span>
+                    Cost Leakage Monitoring
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2026 LOGIWISE. All rights reserved.
+        </div>
+
+    </section>
+
+    <section class="right">
+
+        <div class="form-box">
+
+            <h2>Welcome back</h2>
+
+            <p class="subtitle">
+                Sign in to your LOGIWISE account and continue
+                optimizing your logistics operations.
+            </p>
+
+            <div id="message" class="message"></div>
+
+            <form action="/login" method="post" id="loginForm">
+
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    id="_csrf"
+                >
+
+                <div class="field">
+                    <label for="email">EMAIL ADDRESS</label>
+
+                    <div class="input-wrap">
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">PASSWORD</label>
+
+                    <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle"
+                            id="togglePassword"
+                        >
+                            SHOW
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options">
+                    <label class="remember">
+                        <input type="checkbox" name="remember-me" disabled>
+                        Remember me (coming soon)
+                    </label>
+                </div>
+
+                <button type="submit" class="submit" id="loginButton">
+                    SIGN IN TO LOGIWISE
+                </button>
+
+            </form>
+
+            <div class="register">
+                Don't have an account?
+                <a href="/register.html">Create account</a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+const messageBox = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+document.getElementById("togglePassword").addEventListener("click", function () {
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+        this.textContent = "HIDE";
+    } else {
+        password.type = "password";
+        this.textContent = "SHOW";
+    }
+});
+
+async function initializeCsrf() {
+    loginButton.disabled = true;
+    loginButton.textContent = "SECURING LOGIN...";
+
+    try {
+        const response = await fetch("/api/auth/csrf", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Security initialization failed.");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("_csrf").value = data.token;
+
+        loginButton.disabled = false;
+        loginButton.textContent = "SIGN IN TO LOGIWISE";
+
+    } catch (error) {
+        messageBox.textContent =
+            "Unable to initialize secure login. Refresh the page and try again.";
+
+        messageBox.className = "message error";
+        loginButton.textContent = "LOGIN UNAVAILABLE";
+    }
+}
+
+const params = new URLSearchParams(window.location.search);
+
+if (params.has("error")) {
+    messageBox.textContent =
+        "Invalid email or password. Please try again.";
+    messageBox.className = "message error";
+}
+
+if (params.has("logout")) {
+    messageBox.textContent =
+        "You have successfully signed out.";
+    messageBox.className = "message success";
+}
+
+if (params.has("registered")) {
+    messageBox.textContent =
+        "Your account was created successfully. Please sign in.";
+    messageBox.className = "message success";
+}
+
+initializeCsrf();
+</script>
+
+</body>
+</html>

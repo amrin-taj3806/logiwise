@@ -1,0 +1,860 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Shipment Management</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{font-family:Arial,sans-serif;background:#f4f5fb;color:#29263d}
+.layout{display:flex;min-height:100vh;width:100%}
+
+.sidebar{
+ width:245px;flex:0 0 245px;
+ background:linear-gradient(165deg,#21133f,#43216d,#30204d);
+ color:white;padding:25px 15px;
+ height:100vh;position:fixed;left:0;top:0;
+ overflow-y:auto;z-index:100;
+}
+.brand{font-size:26px;font-weight:800;letter-spacing:2px;padding:5px 12px}
+.brand p{font-size:10px;color:#c8b7e8;letter-spacing:1px;margin-top:8px}
+.nav-title{font-size:10px;color:#a99bc4;margin:23px 12px 9px;letter-spacing:1.5px}
+.nav-link{display:block;color:#d9d1e9;text-decoration:none;padding:11px 12px;border-radius:9px;font-size:12px;margin:4px 0}
+.nav-link:hover,.nav-link.active{background:#7650a7;color:white}
+
+.main{
+ margin-left:245px;width:calc(100% - 245px);
+ min-width:0;padding:27px 30px 40px;
+}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.topbar h3{font-size:21px}
+.topbar small{color:#89869b;font-size:11px}
+.user{background:white;padding:11px 17px;border-radius:25px;font-size:12px;white-space:nowrap}
+
+.hero{
+ background:linear-gradient(110deg,#51318d,#9161c8,#c07acb);
+ color:white;padding:30px;border-radius:18px;margin-bottom:23px;
+ box-shadow:0 10px 25px #7553d930;
+}
+.hero h1{font-size:27px;margin-bottom:10px}
+.hero p{font-size:13px;color:#eee1ff;line-height:1.6}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card{background:white;padding:19px;border-radius:14px;border-left:4px solid #7950b5;box-shadow:0 5px 18px #30204d0c;min-width:0}
+.stat-card:nth-child(2){border-color:#31aaa0}
+.stat-card:nth-child(3){border-color:#ed9b48}
+.stat-card p{font-size:11px;color:#85849b;margin-bottom:11px}
+.stat-card h2{font-size:25px;color:#33204f}
+
+.card{background:white;padding:23px;border-radius:15px;margin-bottom:21px;box-shadow:0 5px 20px #30204d0b;min-width:0}
+.card h2{font-size:18px;margin-bottom:9px}
+.card-description{font-size:12px;color:#9290a5;margin-bottom:20px}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{min-width:0}
+.field label{display:block;font-size:12px;font-weight:600;margin-bottom:8px;color:#615d72}
+.field input,.field select{
+ width:100%;min-width:0;padding:12px;
+ border:1px solid #e3dfeb;border-radius:8px;
+ background:#fcfbff;font-size:13px;outline:none;
+}
+.field input:focus,.field select:focus{border-color:#8657bd;box-shadow:0 0 0 3px #8657bd18}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+.btn{padding:12px 19px;border:0;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.save-btn{background:linear-gradient(110deg,#6546d7,#a34fd0);color:white}
+.reset-btn{background:#eeeaf5;color:#59447b}
+.cancel-btn{background:#fff0e7;color:#bb5928}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{font-size:12px;font-weight:600;margin-top:14px;min-height:15px}
+
+.table-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.table-wrap{width:100%;overflow-x:auto;border-radius:9px}
+table{width:100%;min-width:1050px;border-collapse:collapse}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #eeeaf4;font-size:11px;white-space:nowrap}
+th{background:#f7f5fb;color:#777187}
+td{color:#454158}
+.status{padding:6px 9px;border-radius:20px;background:#e6f8ee;color:#16814b;font-weight:600;font-size:10px}
+.action-btn{padding:7px 10px;border:0;border-radius:6px;cursor:pointer;font-size:11px;margin:2px}
+.edit-btn{background:#e9e3f8;color:#60418e}
+.delete-btn{background:#ffe8e9;color:#bb4550}
+.empty{text-align:center;padding:25px;color:#9692a4}
+.table-note{font-size:11px;color:#9290a5;margin-top:12px}
+
+/* PRODUCT SECTION */
+
+.product-panel{display:none}
+.product-panel.visible{display:block}
+.product-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.product-field{min-width:0}
+.product-field label{display:block;font-size:12px;font-weight:600;margin-bottom:8px;color:#615d72}
+.product-field input,.product-field textarea{
+ width:100%;min-width:0;padding:12px;
+ border:1px solid #e3dfeb;border-radius:8px;
+ background:#fcfbff;font-size:13px;font-family:Arial,sans-serif
+}
+.product-field textarea{min-height:78px;resize:vertical}
+.product-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-top:16px}
+.product-item{border:1px solid #eeeaf4;border-radius:11px;padding:15px;background:#fcfbff}
+.product-item h3{font-size:14px;color:#392454;margin-bottom:8px}
+.product-item p{font-size:12px;color:#716d80;line-height:1.6;margin:4px 0;white-space:normal}
+.product-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.product-note{font-size:11px;color:#9290a5;margin-top:10px;line-height:1.5}
+.product-view-btn{background:#e8f5f4;color:#16776f}
+.product-message{font-size:12px;font-weight:600;margin-top:12px;min-height:15px}
+
+@media(max-width:1100px){
+ .main{padding:22px}
+ .sidebar{width:220px;flex-basis:220px}
+ .main{margin-left:220px;width:calc(100% - 220px)}
+}
+@media(max-width:760px){
+ .sidebar{width:190px;flex-basis:190px;padding:18px 10px}
+ .main{margin-left:190px;width:calc(100% - 190px);padding:16px}
+ .stats{grid-template-columns:1fr}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .hero{padding:22px}
+ .hero h1{font-size:22px}
+ .card{padding:16px}
+}
+@media(max-width:520px){
+ .layout{display:block}
+ .sidebar{position:relative;width:100%;height:auto;max-height:260px;flex:none}
+ .main{margin-left:0;width:100%;padding:14px}
+ .form-grid,.product-form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .stats{grid-template-columns:1fr}
+ .table-header{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="brand">LOGIWISE
+  <p>INTELLIGENT LOGISTICS ANALYTICS</p>
+ </div>
+
+ <div class="nav-title">MAIN MENU</div>
+ <a class="nav-link" href="/">🏠 Overview Dashboard</a>
+
+ <div class="nav-title">DATA MANAGEMENT</div>
+ <a class="nav-link active" href="/pages/shipments.html">📦 Shipments</a>
+ <a class="nav-link" href="/pages/expenses.html">💳 Expenses</a>
+
+ <div class="nav-title">COST ANALYTICS</div>
+ <a class="nav-link" href="/pages/fuel.html">⛽ Fuel Analysis</a>
+ <a class="nav-link" href="/pages/routes.html">🛣️ Route Analysis</a>
+ <a class="nav-link" href="/pages/vehicles.html">🚚 Vehicle Analysis</a>
+ <a class="nav-link" href="/pages/drivers.html">👨‍✈️ Driver Analysis</a>
+ <a class="nav-link" href="/pages/operational-expenses.html">🧾 Toll Expenses</a>
+ <a class="nav-link" href="/pages/leakage.html">🔍 Cost Leakage</a>
+ <a class="nav-link" href="/pages/delivery.html">📊 Delivery Performance</a>
+ <a class="nav-link" href="/pages/profitability.html">💰 Profitability</a>
+ <a class="nav-link" href="/pages/trends.html">📈 Comparative Trends</a>
+
+ <div class="nav-title">MORE</div>
+ <a class="nav-link" href="/pages/reports.html">📄 Reports Centre</a>
+ <a class="nav-link" href="/pages/settings.html">⚙️ Settings</a>
+</aside>
+
+<main class="main">
+
+ <div class="topbar">
+  <div>
+   <small>LOGIWISE / OPERATIONS / SHIPMENTS</small>
+   <h3>Shipment Management</h3>
+  </div>
+  <div class="user">📦 Shipment Workspace</div>
+ </div>
+
+ <section class="hero">
+  <h1>Shipment Control Centre 📦</h1>
+  <p>Create shipments, assign registered receivers, manage transportation operations and monitor shipment progress.</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat-card"><p>MY SHIPMENTS</p><h2 id="totalCount">0</h2></div>
+  <div class="stat-card"><p>IN TRANSIT</p><h2 id="transitCount">0</h2></div>
+  <div class="stat-card"><p>DELIVERED</p><h2 id="deliveredCount">0</h2></div>
+ </section>
+
+ <section class="card">
+  <h2 id="formTitle">＋ Add New Shipment</h2>
+  <p class="card-description">Enter shipment details and the registered email address of the receiver.</p>
+
+  <form id="shipmentForm">
+   <div class="form-grid">
+
+    <div class="field">
+     <label>Shipment Code *</label>
+     <input id="shipmentCode" placeholder="LOGI-1003" required>
+    </div>
+
+    <div class="field">
+     <label>Receiver Email Address *</label>
+     <input id="receiverEmail" type="email" placeholder="receiver@example.com" required>
+    </div>
+
+    <div class="field">
+     <label>Status *</label>
+     <select id="status" required>
+      <option value="PENDING">Pending</option>
+      <option value="IN_TRANSIT">In Transit</option>
+      <option value="DELIVERED">Delivered</option>
+      <option value="DELAYED">Delayed</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>Origin *</label>
+     <input id="origin" placeholder="Salem" required>
+    </div>
+
+    <div class="field">
+     <label>Destination *</label>
+     <input id="destination" placeholder="Chennai" required>
+    </div>
+
+    <div class="field">
+     <label>Distance (KM) *</label>
+     <input id="distanceKm" type="number" min="0.01" step="0.01" required>
+    </div>
+
+    <div class="field">
+     <label>Weight (KG) *</label>
+     <input id="weightKg" type="number" min="0.01" step="0.01" required>
+    </div>
+
+    <div class="field">
+     <label>Estimated Cost (₹) *</label>
+     <input id="estimatedCost" type="number" min="0" step="0.01" required>
+    </div>
+
+    <div class="field">
+     <label>Actual Cost (₹)</label>
+     <input id="actualCost" type="number" min="0" step="0.01" value="0">
+    </div>
+
+   </div>
+
+   <div class="actions">
+    <button type="submit" class="btn save-btn" id="saveButton">💾 Save Shipment</button>
+    <button type="reset" class="btn reset-btn">↻ Reset</button>
+    <button type="button" class="btn cancel-btn" id="cancelEdit" hidden>Cancel Edit</button>
+   </div>
+
+   <p id="message" role="status"></p>
+  </form>
+ </section>
+
+ <!-- SHIPMENT PRODUCT FORM -->
+
+ <section class="card product-panel" id="productPanel">
+  <h2>📦 Shipment Product Details</h2>
+  <p class="card-description" id="productShipmentLabel">Select a shipment and choose Products to view its contents.</p>
+
+  <form id="productForm">
+   <div class="product-form-grid">
+
+    <div class="product-field">
+     <label>Product Name *</label>
+     <input id="productName" maxlength="150" placeholder="Electronic components" required>
+    </div>
+
+    <div class="product-field">
+     <label>Category</label>
+     <input id="productCategory" maxlength="100" placeholder="Electronics">
+    </div>
+
+    <div class="product-field">
+     <label>Quantity *</label>
+     <input id="productQuantity" type="number" min="1" step="1" required>
+    </div>
+
+    <div class="product-field">
+     <label>Product Weight (KG) *</label>
+     <input id="productWeightKg" type="number" min="0.01" step="0.01" required>
+    </div>
+
+    <div class="product-field">
+     <label>Package Type</label>
+     <input id="productPackageType" maxlength="50" placeholder="Carton / Box / Pallet">
+    </div>
+
+    <div class="product-field">
+     <label>Declared Value (₹)</label>
+     <input id="productDeclaredValue" type="number" min="0" step="0.01" placeholder="0.00">
+    </div>
+
+    <div class="product-field">
+     <label>Description</label>
+     <textarea id="productDescription" maxlength="1000" placeholder="Describe the product"></textarea>
+    </div>
+
+    <div class="product-field">
+     <label>Handling Instructions</label>
+     <textarea id="productHandling" maxlength="100" placeholder="Fragile / Keep dry / Handle with care"></textarea>
+    </div>
+
+   </div>
+
+   <div class="product-actions">
+    <button type="submit" class="btn save-btn" id="addProductButton">＋ Add Product</button>
+    <button type="button" class="btn reset-btn" id="closeProductsButton">Close Product Details</button>
+   </div>
+
+   <p class="product-note">Only the shipment sender or an administrator can add products. Both the sender and registered receiver can view product details.</p>
+   <p class="product-message" id="productMessage" role="status"></p>
+  </form>
+
+  <div id="productList" class="product-list">
+   <p class="empty">Select a shipment to load products.</p>
+  </div>
+ </section>
+
+ <!-- SHIPMENT RECORDS -->
+
+ <section class="card">
+  <div class="table-header">
+   <div>
+    <h2>📋 Shipment Records</h2>
+    <p class="card-description">Shipments associated with your LOGIWISE account.</p>
+   </div>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>CODE</th>
+      <th>ORIGIN</th>
+      <th>DESTINATION</th>
+      <th>SENDER</th>
+      <th>RECEIVER</th>
+      <th>DISTANCE</th>
+      <th>ESTIMATED COST</th>
+      <th>ACTUAL COST</th>
+      <th>STATUS</th>
+      <th>ACTIONS</th>
+     </tr>
+    </thead>
+    <tbody id="shipmentRows">
+     <tr><td colspan="10" class="empty">Loading records...</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <p class="table-note">On smaller screens, scroll inside the table to view all columns.</p>
+ </section>
+
+</main>
+</div>
+
+<script>
+const API = "/api/v1/shipments";
+
+const form = document.getElementById("shipmentForm");
+const message = document.getElementById("message");
+const rows = document.getElementById("shipmentRows");
+
+let editingId = null;
+let csrfToken = null;
+let csrfHeaderName = "X-XSRF-TOKEN";
+
+function showMessage(text, success = true) {
+ message.textContent = text;
+ message.style.color = success ? "#19844b" : "#d43d49";
+}
+
+function money(value) {
+ return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+/* LOAD CSRF TOKEN */
+
+async function loadCsrfToken() {
+ const response = await fetch("/api/auth/csrf", {
+  credentials: "same-origin"
+ });
+
+ if (!response.ok) {
+  throw new Error("Unable to initialize secure session. Please log in again.");
+ }
+
+ const data = await response.json();
+ csrfToken = data.token;
+ csrfHeaderName = data.headerName || "X-XSRF-TOKEN";
+}
+
+/* SECURE API REQUEST */
+
+async function secureFetch(url, options = {}) {
+ const method = (options.method || "GET").toUpperCase();
+
+ if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+  if (!csrfToken) {
+   await loadCsrfToken();
+  }
+
+  options.headers = {
+   ...(options.headers || {}),
+   [csrfHeaderName]: csrfToken
+  };
+ }
+
+ options.credentials = "same-origin";
+
+ const response = await fetch(url, options);
+
+ if (response.status === 401 || response.status === 403) {
+  throw new Error("Your session may have expired, or you are not authorized. Please check your login and permissions.");
+ }
+
+ return response;
+}
+
+/* LOAD SHIPMENTS */
+
+async function loadShipments() {
+ try {
+  const response = await secureFetch(API);
+
+  if (!response.ok) {
+   throw new Error("Unable to retrieve shipments.");
+  }
+
+  const shipments = await response.json();
+
+  document.getElementById("totalCount").textContent = shipments.length;
+
+  document.getElementById("transitCount").textContent =
+   shipments.filter(s => s.status === "IN_TRANSIT").length;
+
+  document.getElementById("deliveredCount").textContent =
+   shipments.filter(s => s.status === "DELIVERED").length;
+
+  rows.innerHTML = "";
+
+  if (!shipments.length) {
+   rows.innerHTML =
+    '<tr><td colspan="10" class="empty">No shipments available.</td></tr>';
+   return;
+  }
+
+  shipments.forEach(s => {
+   const tr = document.createElement("tr");
+
+   const values = [
+    s.shipmentCode,
+    s.origin,
+    s.destination,
+    s.senderName || "-",
+    s.receiverName || s.receiverEmail || "-",
+    Number(s.distanceKm || 0).toLocaleString("en-IN") + " km",
+    money(s.estimatedCost),
+    money(s.actualCost)
+   ];
+
+   values.forEach(value => {
+    const td = document.createElement("td");
+    td.textContent = value ?? "-";
+    tr.appendChild(td);
+   });
+
+   const statusCell = document.createElement("td");
+   const badge = document.createElement("span");
+   badge.className = "status";
+   badge.textContent = s.status || "PENDING";
+   statusCell.appendChild(badge);
+   tr.appendChild(statusCell);
+
+   const actionCell = document.createElement("td");
+
+   const editButton = document.createElement("button");
+   editButton.className = "action-btn edit-btn";
+   editButton.textContent = "Edit";
+   editButton.addEventListener("click", () => editShipment(s));
+
+   const deleteButton = document.createElement("button");
+   deleteButton.className = "action-btn delete-btn";
+   deleteButton.textContent = "Delete";
+   deleteButton.addEventListener("click", () => deleteShipment(s.id));
+
+   const productsButton = document.createElement("button");
+   productsButton.className = "action-btn product-view-btn";
+   productsButton.textContent = "Products";
+   productsButton.addEventListener("click", () => openProducts(s));
+
+   actionCell.append(editButton, deleteButton, productsButton);
+   tr.appendChild(actionCell);
+
+   rows.appendChild(tr);
+  });
+
+ } catch (error) {
+  rows.innerHTML =
+   '<tr><td colspan="10" class="empty">Unable to load shipment records.</td></tr>';
+
+  showMessage(error.message, false);
+ }
+}
+
+/* EDIT SHIPMENT */
+
+function editShipment(s) {
+ editingId = s.id;
+
+ document.getElementById("shipmentCode").value = s.shipmentCode || "";
+ document.getElementById("origin").value = s.origin || "";
+ document.getElementById("destination").value = s.destination || "";
+ document.getElementById("distanceKm").value = s.distanceKm ?? "";
+ document.getElementById("weightKg").value = s.weightKg ?? "";
+ document.getElementById("status").value = s.status || "PENDING";
+ document.getElementById("estimatedCost").value = s.estimatedCost ?? "";
+ document.getElementById("actualCost").value = s.actualCost ?? 0;
+
+ // Receiver assignment is not changed during shipment editing.
+ document.getElementById("receiverEmail").disabled = true;
+
+ document.getElementById("formTitle").textContent = "✏️ Update Shipment";
+ document.getElementById("saveButton").textContent = "Update Shipment";
+ document.getElementById("cancelEdit").hidden = false;
+
+ form.scrollIntoView({ behavior: "smooth" });
+}
+
+/* RESET FORM */
+
+function resetEdit() {
+ editingId = null;
+ form.reset();
+
+ document.getElementById("receiverEmail").disabled = false;
+ document.getElementById("formTitle").textContent = "＋ Add New Shipment";
+ document.getElementById("saveButton").textContent = "💾 Save Shipment";
+ document.getElementById("cancelEdit").hidden = true;
+}
+
+document.getElementById("cancelEdit")
+ .addEventListener("click", resetEdit);
+
+form.addEventListener("reset", () => {
+ if (editingId !== null) {
+  setTimeout(resetEdit, 0);
+ }
+});
+
+/* CREATE OR UPDATE SHIPMENT */
+
+form.addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const shipment = {
+  shipmentCode: document.getElementById("shipmentCode").value.trim(),
+  origin: document.getElementById("origin").value.trim(),
+  destination: document.getElementById("destination").value.trim(),
+  distanceKm: Number(document.getElementById("distanceKm").value),
+  weightKg: Number(document.getElementById("weightKg").value),
+  status: document.getElementById("status").value,
+  estimatedCost: Number(document.getElementById("estimatedCost").value),
+  actualCost: Number(document.getElementById("actualCost").value || 0)
+ };
+
+ if (
+  !shipment.shipmentCode ||
+  !shipment.origin ||
+  !shipment.destination ||
+  shipment.distanceKm <= 0 ||
+  shipment.weightKg <= 0 ||
+  shipment.estimatedCost < 0 ||
+  shipment.actualCost < 0
+ ) {
+  showMessage("Please enter valid shipment information.", false);
+  return;
+ }
+
+ if (!editingId) {
+  shipment.receiverEmail =
+   document.getElementById("receiverEmail").value.trim().toLowerCase();
+
+  if (!shipment.receiverEmail) {
+   showMessage("Receiver email address is required.", false);
+   return;
+  }
+ }
+
+ const button = document.getElementById("saveButton");
+ button.disabled = true;
+
+ try {
+  const response = await secureFetch(
+   editingId ? API + "/" + editingId : API,
+   {
+    method: editingId ? "PUT" : "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify(shipment)
+   }
+  );
+
+  if (!response.ok) {
+   const errorText = await response.text();
+   throw new Error(errorText || "Shipment operation failed.");
+  }
+
+  showMessage(
+   editingId
+    ? "Shipment updated successfully!"
+    : "Shipment created and receiver assigned successfully!"
+  );
+
+  resetEdit();
+  await loadShipments();
+
+ } catch (error) {
+  showMessage(error.message, false);
+
+ } finally {
+  button.disabled = false;
+ }
+});
+
+/* DELETE SHIPMENT */
+
+async function deleteShipment(id) {
+ if (!confirm("Are you sure you want to delete this shipment?")) {
+  return;
+ }
+
+ try {
+  const response = await secureFetch(API + "/" + id, {
+   method: "DELETE"
+  });
+
+  if (!response.ok) {
+   throw new Error(await response.text() || "Unable to delete shipment.");
+  }
+
+  showMessage("Shipment deleted successfully!");
+  await loadShipments();
+
+ } catch (error) {
+  showMessage(error.message, false);
+ }
+}
+
+/* SHIPMENT PRODUCT MANAGEMENT */
+
+let selectedShipmentCode = null;
+
+const productPanel = document.getElementById("productPanel");
+const productForm = document.getElementById("productForm");
+const productList = document.getElementById("productList");
+const productMessage = document.getElementById("productMessage");
+
+function showProductMessage(text, success = true) {
+ productMessage.textContent = text;
+ productMessage.style.color = success ? "#19844b" : "#d43d49";
+}
+
+function addProductText(parent, label, value) {
+ const p = document.createElement("p");
+ const strong = document.createElement("strong");
+
+ strong.textContent = label + ": ";
+
+ p.appendChild(strong);
+ p.appendChild(document.createTextNode(
+  value === null || value === undefined || value === ""
+   ? "-"
+   : String(value)
+ ));
+
+ parent.appendChild(p);
+}
+
+/* OPEN PRODUCTS FOR A SHIPMENT */
+
+async function openProducts(shipment) {
+ selectedShipmentCode = shipment.shipmentCode;
+
+ productPanel.classList.add("visible");
+
+ document.getElementById("productShipmentLabel").textContent =
+  "Products for shipment " + selectedShipmentCode + " (" +
+  (shipment.origin || "-") + " → " +
+  (shipment.destination || "-") + ")";
+
+ productForm.reset();
+ showProductMessage("");
+
+ productList.innerHTML =
+  '<p class="empty">Loading product details...</p>';
+
+ productPanel.scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+ });
+
+ await loadProducts();
+}
+
+/* LOAD PRODUCT DETAILS */
+
+async function loadProducts() {
+ if (!selectedShipmentCode) return;
+
+ try {
+  const url = "/api/v1/shipments/" +
+   encodeURIComponent(selectedShipmentCode) + "/products";
+
+  const response = await secureFetch(url);
+
+  if (!response.ok) {
+   throw new Error(
+    await response.text() || "Unable to load products."
+   );
+  }
+
+  const products = await response.json();
+
+  productList.innerHTML = "";
+
+  if (!Array.isArray(products) || products.length === 0) {
+   productList.innerHTML =
+    '<p class="empty">No products have been added to this shipment yet.</p>';
+   return;
+  }
+
+  products.forEach(product => {
+   const card = document.createElement("article");
+   card.className = "product-item";
+
+   const title = document.createElement("h3");
+   title.textContent = product.productName || "Unnamed product";
+
+   card.appendChild(title);
+
+   addProductText(card, "Category", product.category);
+   addProductText(card, "Description", product.description);
+   addProductText(card, "Quantity", product.quantity);
+   addProductText(card, "Weight", product.weightKg + " kg");
+   addProductText(card, "Package", product.packageType);
+   addProductText(card, "Declared value", money(product.declaredValue));
+   addProductText(card, "Handling", product.handlingInstructions);
+
+   productList.appendChild(card);
+  });
+
+ } catch(error) {
+  productList.innerHTML = "";
+
+  const p = document.createElement("p");
+  p.className = "empty";
+  p.textContent = error.message;
+
+  productList.appendChild(p);
+ }
+}
+
+/* ADD PRODUCT */
+
+productForm.addEventListener("submit", async event => {
+ event.preventDefault();
+
+ if (!selectedShipmentCode) {
+  showProductMessage("Select a shipment first.", false);
+  return;
+ }
+
+ const product = {
+  productName: document.getElementById("productName").value.trim(),
+  category: document.getElementById("productCategory").value.trim(),
+  description: document.getElementById("productDescription").value.trim(),
+  quantity: Number(document.getElementById("productQuantity").value),
+  weightKg: Number(document.getElementById("productWeightKg").value),
+  packageType: document.getElementById("productPackageType").value.trim(),
+  declaredValue:
+   document.getElementById("productDeclaredValue").value === ""
+    ? null
+    : Number(document.getElementById("productDeclaredValue").value),
+  handlingInstructions: document.getElementById("productHandling").value.trim()
+ };
+
+ if (
+  !product.productName ||
+  product.quantity < 1 ||
+  product.weightKg <= 0 ||
+  (product.declaredValue !== null && product.declaredValue < 0)
+ ) {
+  showProductMessage(
+   "Enter a valid product name, quantity, weight and declared value.",
+   false
+  );
+  return;
+ }
+
+ const button = document.getElementById("addProductButton");
+ button.disabled = true;
+
+ try {
+  const url = "/api/v1/shipments/" +
+   encodeURIComponent(selectedShipmentCode) + "/products";
+
+  const response = await secureFetch(url, {
+   method: "POST",
+   headers: {
+    "Content-Type": "application/json"
+   },
+   body: JSON.stringify(product)
+  });
+
+  if (!response.ok) {
+   const body = await response.text();
+
+   let messageText = body || "Unable to add product.";
+
+   try {
+    const parsed = JSON.parse(body);
+    messageText = parsed.message || messageText;
+   } catch(e) {}
+
+   throw new Error(messageText);
+  }
+
+  productForm.reset();
+
+  showProductMessage("Product added successfully.");
+
+  await loadProducts();
+
+ } catch(error) {
+  showProductMessage(error.message, false);
+
+ } finally {
+  button.disabled = false;
+ }
+});
+
+/* CLOSE PRODUCT SECTION */
+
+document.getElementById("closeProductsButton")
+ .addEventListener("click", () => {
+  productPanel.classList.remove("visible");
+  selectedShipmentCode = null;
+ });
+
+/* INITIALIZE PAGE */
+
+loadShipments();
+</script>
+
+</body>
+</html>

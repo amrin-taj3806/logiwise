@@ -1,0 +1,48 @@
+
+# Maven
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+application-prod.properties
+secrets/
+*.pem
+*.key
+
+# Java
+*.class
+*.log
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.nb-gradle/
+.vscode/
+
+# Build folders
+build/
+dist/
+nbbuild/
+nbdist/
+.apt_generated
+/nbproject/private/
+
+# Operating system
+.DS_Store
+Thumbs.db

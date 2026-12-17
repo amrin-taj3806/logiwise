@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LOGIWISE | Intelligent Logistics Analytics</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .logout-button {
+            border: 1px solid rgba(255,255,255,.16);
+            background: linear-gradient(135deg,#7138e8,#4269d9);
+            color: white;
+            padding: 11px 19px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .logout-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 22px rgba(113,56,232,.35);
+        }
+
+        .logout-button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feedback-nav {
+            border-left: 3px solid #a78bfa;
+            background: rgba(139,92,246,.12);
+            border-radius: 8px;
+        }
+
+        .feedback-nav:hover {
+            background: rgba(139,92,246,.22);
+        }
+
+        @media(max-width:600px) {
+            .topbar-right {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .logout-button {
+                padding: 9px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">L</div>
+            <div>
+                <h2>LOGIWISE</h2>
+                <small>INTELLIGENT LOGISTICS</small>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav class="navigation">
+
+            <a href="/" class="nav-link active"><span>◈</span> Overview</a>
+
+            <a href="/pages/prediction.html" class="nav-link"><span>🧠</span> Cost Predictor</a>
+
+            <a href="/pages/shipments.html" class="nav-link"><span>📦</span> Shipments</a>
+
+            <a href="/pages/expenses.html" class="nav-link"><span>💳</span> Expenses</a>
+
+            <a href="/pages/fuel.html" class="nav-link"><span>⛽</span> Fuel Analysis</a>
+
+            <a href="/pages/routes.html" class="nav-link"><span>🛣️</span> Route Analysis</a>
+
+            <a href="/pages/vehicles.html" class="nav-link"><span>🚛</span> Vehicles</a>
+
+            <a href="/pages/drivers.html" class="nav-link"><span>👨‍✈️</span> Drivers</a>
+
+            <a href="/pages/operational-expenses.html" class="nav-link"><span>🧾</span> Operational Expenses</a>
+
+            <a href="/pages/leakage.html" class="nav-link"><span>⚠️</span> Cost Leakage</a>
+
+            <a href="/pages/delivery.html" class="nav-link"><span>⏱️</span> Delivery Performance</a>
+
+            <a href="/pages/profitability.html" class="nav-link"><span>📈</span> Profitability</a>
+
+            <a href="/pages/trends.html" class="nav-link"><span>📊</span> Trends & Comparison</a>
+
+            <a href="/pages/reports.html" class="nav-link"><span>📑</span> Reports Centre</a>
+
+            <!-- NEW CUSTOMER FEEDBACK NAVIGATION -->
+            <a href="/pages/feedback.html"
+               class="nav-link feedback-nav">
+                <span>💬</span> Customer Feedback
+            </a>
+
+            <a href="/pages/settings.html" class="nav-link"><span>⚙️</span> Settings</a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>System Operational</span>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="topbar">
+            <div>
+                <h1>Logistics Command Center</h1>
+                <p>Intelligent visibility into your logistics operations</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-indicator">● LIVE ANALYTICS</span>
+                <div class="profile-icon">LW</div>
+
+                <button
+                    type="button"
+                    class="logout-button"
+                    id="logoutButton">
+                    ↪ Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">INTELLIGENT LOGISTICS PLATFORM</span>
+
+                <h1>
+                    See Every Cost.<br>
+                    Control Every Journey.
+                </h1>
+
+                <p>
+                    Monitor shipments, understand operational spending,
+                    detect potential cost leakage and improve logistics
+                    profitability with LOGIWISE.
+                </p>
+
+                <a href="/pages/shipments.html" class="hero-button">
+                    Explore Shipments →
+                </a>
+            </div>
+
+            <div class="hero-visual">
+                <div class="truck-emoji">🚚</div>
+
+                <div class="floating-card">
+                    <span>LOGISTICS ANALYTICS</span>
+                    <strong>Smart Operations</strong>
+                    <small>One integrated platform</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI HEADING -->
+        <section class="section-heading">
+            <div>
+                <h2>Performance Snapshot</h2>
+                <p>Your logistics overview at a glance</p>
+            </div>
+
+            <span class="date-chip">● Live System Analytics</span>
+        </section>
+
+        <!-- KPI CARDS -->
+        <section class="kpi-grid">
+
+            <div class="kpi-card purple">
+                <div class="kpi-top"><span>Total Shipments</span><span class="kpi-icon">📦</span></div>
+                <h2 id="totalShipments">0</h2>
+                <small>Recorded shipments</small>
+                <div class="kpi-bottom">Shipment volume</div>
+            </div>
+
+            <div class="kpi-card blue">
+                <div class="kpi-top"><span>Estimated Cost</span><span class="kpi-icon">💰</span></div>
+                <h2 id="estimatedCost">₹0</h2>
+                <small>Estimated shipment cost</small>
+                <div class="kpi-bottom">Planned expenditure</div>
+            </div>
+
+            <div class="kpi-card orange">
+                <div class="kpi-top"><span>Actual Cost</span><span class="kpi-icon">💳</span></div>
+                <h2 id="actualCost">₹0</h2>
+                <small>Actual shipment cost</small>
+                <div class="kpi-bottom">Recorded expenditure</div>
+            </div>
+
+            <div class="kpi-card green">
+                <div class="kpi-top"><span>Cost Difference</span><span class="kpi-icon">⚡</span></div>
+                <h2 id="costDifference">₹0</h2>
+                <small>Actual versus estimated</small>
+                <div class="kpi-bottom">Cost variance</div>
+            </div>
+
+            <div class="kpi-card purple">
+                <div class="kpi-top"><span>Fuel Expenditure</span><span class="kpi-icon">⛽</span></div>
+                <h2 id="fuelTotal">₹0</h2>
+                <small>Total recorded fuel cost</small>
+                <div class="kpi-bottom">Fuel analytics</div>
+            </div>
+
+            <div class="kpi-card blue">
+                <div class="kpi-top"><span>Operational Expenses</span><span class="kpi-icon">🧾</span></div>
+                <h2 id="operationalTotal">₹0</h2>
+                <small>Recorded operational costs</small>
+                <div class="kpi-bottom">Operations spending</div>
+            </div>
+
+            <div class="kpi-card green">
+                <div class="kpi-top"><span>Active Vehicles</span><span class="kpi-icon">🚛</span></div>
+                <h2 id="activeVehicles">0</h2>
+                <small>Currently active vehicles</small>
+                <div class="kpi-bottom">Fleet availability</div>
+            </div>
+
+            <div class="kpi-card orange">
+                <div class="kpi-top"><span>Active Drivers</span><span class="kpi-icon">👨‍✈️</span></div>
+                <h2 id="activeDrivers">0</h2>
+                <small>Currently active drivers</small>
+                <div class="kpi-bottom">Driver availability</div>
+            </div>
+
+            <div class="kpi-card blue">
+                <div class="kpi-top"><span>On-Time Deliveries</span><span class="kpi-icon">⏱️</span></div>
+                <h2 id="onTimeRate">0%</h2>
+                <small id="deliveryCount">0 deliveries recorded</small>
+                <div class="kpi-bottom">Delivery performance</div>
+            </div>
+
+            <div class="kpi-card orange">
+                <div class="kpi-top"><span>Potential Anomalies</span><span class="kpi-icon">⚠️</span></div>
+                <h2 id="anomalyCount">0</h2>
+                <small id="anomalyExcess">₹0 excess recorded</small>
+                <div class="kpi-bottom">Cost monitoring</div>
+            </div>
+
+            <div class="kpi-card purple">
+                <div class="kpi-top"><span>Total Revenue</span><span class="kpi-icon">💵</span></div>
+                <h2 id="revenueTotal">₹0</h2>
+                <small>Recorded customer revenue</small>
+                <div class="kpi-bottom">Business performance</div>
+            </div>
+
+            <div class="kpi-card green">
+                <div class="kpi-top"><span>Total Profit</span><span class="kpi-icon">📈</span></div>
+                <h2 id="profitTotal">₹0</h2>
+                <small>Recorded profit</small>
+                <div class="kpi-bottom">Profitability overview</div>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS CHARTS -->
+        <section class="analytics-grid">
+
+            <div class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Cost Overview</h3>
+                        <p>Estimated vs actual shipment cost</p>
+                    </div>
+                    <span class="panel-icon">📊</span>
+                </div>
+                <canvas id="costChart"></canvas>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Shipment Status</h3>
+                        <p>Current shipment distribution</p>
+                    </div>
+                    <span class="panel-icon">🚚</span>
+                </div>
+                <canvas id="shipmentChart"></canvas>
+            </div>
+
+            <div class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Logistics Expense Breakdown</h3>
+                        <p>Recorded expenses across categories</p>
+                    </div>
+                    <span class="panel-icon">💹</span>
+                </div>
+                <canvas id="expenseChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- SHIPMENT COST PREDICTION -->
+        <section class="prediction-overview">
+            <div class="prediction-overview-card">
+                <div>
+                    <span class="prediction-label">🧠 SMART PREDICTION ENGINE</span>
+                    <h2>Predict Before You Ship</h2>
+                    <p>
+                        Estimate shipment transportation costs using
+                        historical logistics records.
+                    </p>
+                    <a href="/pages/prediction.html" class="prediction-button">
+                        Open Cost Predictor →
+                    </a>
+                </div>
+
+                <div class="prediction-visual">
+                    <span>500 KM</span>
+                    <strong>₹17,735</strong>
+                    <small>Example estimated shipment cost</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIVE COST INTELLIGENCE -->
+        <section id="costIntelligence" class="cost-intelligence-section">
+            <div class="intelligence-card">
+                <span class="intelligence-label">LOGIWISE INTELLIGENCE ENGINE</span>
+                <h3>Live Cost Intelligence</h3>
+                <p>Analysing your shipment costs...</p>
+            </div>
+        </section>
+
+        <!-- EXISTING COST INSIGHT -->
+        <section class="insight-panel">
+
+            <div class="insight-icon">✦</div>
+
+            <div>
+                <span>LOGIWISE COST INSIGHT</span>
+                <h3>Shipment cost monitoring</h3>
+
+                <p>
+                    Compare estimated and actual shipment costs using
+                    your recorded data. Visit Cost Leakage Detection
+                    to investigate potential cost overruns.
+                </p>
+            </div>
+
+            <a href="/pages/leakage.html">Investigate →</a>
+
+        </section>
+
+        <!-- RECENT SHIPMENTS -->
+        <section class="panel shipment-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Recent Shipments</h3>
+                    <p>Latest shipment activity from your database</p>
+                </div>
+
+                <a href="/pages/shipments.html">View All →</a>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Shipment ID</th>
+                            <th>Route</th>
+                            <th>Distance</th>
+                            <th>Actual Cost</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="shipmentTable">
+                        <tr>
+                            <td colspan="5">Loading shipment data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <span>© 2026 LOGIWISE — Intelligent Logistics Analytics</span>
+            <span>Powered by Data-Driven Decision Intelligence</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="/js/dashboard.js"></script>
+
+<script>
+    // SECURE LOGOUT USING SPRING SECURITY AND CSRF
+
+    document.getElementById("logoutButton").addEventListener("click", async function () {
+
+        const button = this;
+
+        const confirmed = window.confirm(
+            "Are you sure you want to sign out of LOGIWISE?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Signing out...";
+
+        try {
+            const csrfResponse = await fetch("/api/auth/csrf", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!csrfResponse.ok) {
+                throw new Error("Could not initialize secure logout.");
+            }
+
+            const csrfData = await csrfResponse.json();
+
+            const logoutForm = document.createElement("form");
+            logoutForm.method = "POST";
+            logoutForm.action = "/logout";
+
+            const csrfInput = document.createElement("input");
+            csrfInput.type = "hidden";
+            csrfInput.name = "_csrf";
+            csrfInput.value = csrfData.token;
+
+            logoutForm.appendChild(csrfInput);
+            document.body.appendChild(logoutForm);
+
+            logoutForm.submit();
+
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = "↪ Logout";
+
+            alert("Logout failed. Please refresh the page and try again.");
+            console.error("Logout error:", error);
+        }
+    });
+</script>
+
+</body>
+</html>

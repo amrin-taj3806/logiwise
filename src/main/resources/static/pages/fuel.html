@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Fuel Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --purple:#7044d8;--violet:#a05be8;--pink:#ed68a8;
+ --cyan:#32c8d9;--orange:#ffad62;--green:#35c99a;
+ --ink:#28213e;--muted:#89839d;--bg:#f5f3fb;
+}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:250px;
+ background:linear-gradient(160deg,#21123f,#392066 55%,#6841a5);
+ color:white;padding:27px 17px;overflow-y:auto;z-index:10;
+ box-shadow:8px 0 35px #321b581c
+}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px}
+.brand span{color:#db9aff}
+.subbrand{font-size:9px;letter-spacing:2px;color:#c8b8e9;margin-top:5px;margin-bottom:35px}
+.nav-title{font-size:10px;color:#ad9bcf;letter-spacing:1.5px;margin:23px 10px 10px}
+.nav a{display:flex;align-items:center;gap:11px;text-decoration:none;color:#ddd2f0;padding:12px 13px;border-radius:11px;margin:5px 0;font-size:12px;transition:.25s}
+.nav a:hover{background:#ffffff1c;color:white;transform:translateX(4px)}
+.nav a.active{background:linear-gradient(100deg,#9258e5,#bd69d9);color:white;box-shadow:0 6px 18px #a55bdb45}
+.sidebar-bottom{margin-top:28px;padding:15px;border:1px solid #ffffff27;border-radius:13px;background:#ffffff0e;font-size:11px;color:#ded4ef;line-height:1.7}
+.main{margin-left:250px;padding:27px 32px 45px;min-height:100vh;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.breadcrumb{font-size:10px;color:#9991aa;letter-spacing:1px}
+.topbar h2{font-size:24px;margin:6px 0 0;font-weight:800}
+.live{background:#e1fbf2;color:#169b72;padding:10px 14px;border-radius:25px;font-size:11px;font-weight:700}
+.hero{
+ position:relative;overflow:hidden;border-radius:22px;padding:31px;
+ background:linear-gradient(112deg,#48208d 0%,#8247d2 48%,#db65b6 100%);
+ color:white;box-shadow:0 15px 35px #7950b534
+}
+.hero:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#ffffff12;right:90px;top:-170px}
+.hero:after{content:"⛽";position:absolute;right:40px;bottom:-20px;font-size:125px;opacity:.19}
+.hero h1{font-size:30px;margin:0 0 10px;font-weight:900;position:relative;z-index:1}
+.hero p{max-width:650px;font-size:12px;line-height:1.9;color:#f0e5ff;margin:0;position:relative;z-index:1}
+.hero-tag{display:inline-block;margin-top:19px;padding:9px 13px;border:1px solid #ffffff50;background:#ffffff1e;border-radius:25px;font-size:10px;letter-spacing:.6px;position:relative;z-index:1}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
+.section-heading h3{margin:0;font-size:17px;font-weight:800}
+.section-heading span{font-size:10px;color:#9890a8}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.kpi{position:relative;overflow:hidden;border-radius:18px;padding:20px;color:white;min-height:148px;box-shadow:0 10px 25px #34204a18;transition:.25s}
+.kpi:hover{transform:translateY(-5px);box-shadow:0 16px 30px #34204a25}
+.kpi:after{content:"";position:absolute;width:125px;height:125px;border-radius:50%;background:#ffffff16;right:-38px;bottom:-65px}
+.kpi.purple{background:linear-gradient(135deg,#7543d5,#a45ee9)}
+.kpi.cyan{background:linear-gradient(135deg,#12a9c3,#53d9d4)}
+.kpi.orange{background:linear-gradient(135deg,#f18c4d,#ffc16d)}
+.kpi.pink{background:linear-gradient(135deg,#d64d99,#f28bc0)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-icon{width:38px;height:38px;border-radius:12px;background:#ffffff2b;display:grid;place-items:center;font-size:20px}
+.kpi-label{font-size:10px;letter-spacing:.7px;font-weight:700;color:#ffffffdc}
+.kpi h2{font-size:25px;margin:15px 0 5px;font-weight:900}
+.kpi small{font-size:10px;color:#ffffffd6}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:17px;margin-top:18px}
+.panel{background:white;border:1px solid #eee9f6;border-radius:18px;padding:21px;box-shadow:0 7px 25px #37225409;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
+.panel h3{font-size:14px;margin:0 0 6px;font-weight:800}
+.panel p{font-size:10px;color:#9991a8;margin:0;line-height:1.6}
+.chart-wrap{height:245px;position:relative}
+.chart-badge{background:#f2ebff;color:#7543c3;padding:7px 10px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap}
+.insight-box{padding:17px;border-radius:14px;background:linear-gradient(120deg,#f0e8ff,#fceafa);font-size:12px;line-height:1.8;color:#513477;margin-top:13px}
+.alert-box{padding:16px;border-radius:14px;background:linear-gradient(120deg,#fff2df,#ffebef);font-size:11px;line-height:1.8;color:#86552e;margin-top:12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:10px;color:#655b7b;margin-bottom:7px;font-weight:800}
+.field input,.field select{width:100%;padding:12px;border:1px solid #e7e1ef;border-radius:10px;background:#faf9fd;outline:none;font:12px Inter,Arial;transition:.2s}
+.field input:focus,.field select:focus{border-color:#9459d8;box-shadow:0 0 0 3px #9459d81a}
+.full{grid-column:1/-1}
+.btn{border:0;border-radius:10px;padding:12px 18px;color:white;font-size:11px;font-weight:800;background:linear-gradient(100deg,#7044d8,#bb5fcf);cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 16px #8b55cb42}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn.secondary{background:#eee8f8;color:#633c9d}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.estimate{background:linear-gradient(100deg,#f0e9ff,#fce9f6);padding:13px;border-radius:11px;color:#7044a0;font-size:12px}
+.estimate strong{font-size:17px}
+#message{font-size:11px;margin-top:12px;line-height:1.6}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:780px;font-size:11px}
+th{text-align:left;background:#f7f4fc;color:#786c90;padding:14px 11px;font-size:9px;letter-spacing:.6px}
+td{padding:14px 11px;border-bottom:1px solid #f0edf5}
+td button{border:0;background:#eee8f8;color:#663f9d;padding:7px 10px;border-radius:7px;cursor:pointer;margin:2px;font-size:10px}
+td button:hover{background:#ded0f5}
+.pill{background:#e6f8f2;color:#149a72;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:700}
+.search{padding:11px;border:1px solid #e8e2f0;border-radius:10px;outline:none;font:11px Inter;width:220px}
+.search:focus{border-color:#8d58d2}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.sidebar{width:210px}.main{margin-left:210px;padding:20px}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{position:relative;width:100%;height:auto;max-height:250px}.main{margin:0;padding:16px}.hero h1{font-size:23px}.topbar h2{font-size:19px}}
+@media(max-width:440px){.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:14px;min-height:135px}.kpi h2{font-size:19px}.kpi-label{font-size:8px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.search{width:100%}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="brand">LOGI<span>WISE</span></div>
+ <div class="subbrand">SMART LOGISTICS INTELLIGENCE</div>
+ <div class="nav-title">MAIN WORKSPACE</div>
+ <nav class="nav">
+  <a href="/">✦ Overview Dashboard</a>
+  <a href="/pages/shipments.html">▣ Shipment Management</a>
+  <a href="/pages/expenses.html">◈ Expense Management</a>
+  <a class="active" href="/pages/fuel.html">⛽ Fuel Intelligence</a>
+  <a href="/pages/routes.html">⌁ Route Analysis</a>
+  <a href="/pages/vehicles.html">▤ Vehicle Analysis</a>
+  <a href="/pages/drivers.html">♙ Driver Analysis</a>
+  <a href="/pages/operational-expenses.html">▧ Toll Analysis</a>
+  <a href="/pages/leakage.html">⚡ Cost Leakage</a>
+  <a href="/pages/delivery.html">◷ Delivery Performance</a>
+  <a href="/pages/profitability.html">◇ Profitability</a>
+  <a href="/pages/trends.html">↗ Trends</a>
+  <a href="/pages/reports.html">▤ Reports Centre</a>
+  <a href="/pages/settings.html">⚙ Settings</a>
+ </nav>
+ <div class="sidebar-bottom">✦ LOGIWISE INSIGHT ENGINE<br>Turn logistics data into smarter decisions.</div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div>
+  <div class="breadcrumb">LOGIWISE / ANALYTICS / FUEL</div>
+  <h2>Fuel Intelligence Centre</h2>
+ </div>
+ <div class="live">● SYSTEM ONLINE</div>
+</header>
+
+<section class="hero">
+ <h1>Fuel Cost Intelligence ⛽</h1>
+ <p>Every litre tells a story. Explore fuel spending, compare vehicle consumption, identify unusual purchase patterns and discover opportunities to improve operational efficiency.</p>
+ <div class="hero-tag">✦ SMART ANALYTICS · LIVE DATABASE · COST MONITORING</div>
+</section>
+
+<div class="section-heading"><h3>Fuel Performance Overview</h3><span>UPDATED FROM DATABASE</span></div>
+
+<section class="kpis">
+ <div class="kpi purple"><div class="kpi-top"><span class="kpi-label">TOTAL FUEL SPEND</span><span class="kpi-icon">💰</span></div><h2 id="totalSpend">₹0</h2><small>All recorded purchases</small></div>
+ <div class="kpi cyan"><div class="kpi-top"><span class="kpi-label">TOTAL CONSUMPTION</span><span class="kpi-icon">⛽</span></div><h2 id="totalLitres">0 L</h2><small>Total recorded quantity</small></div>
+ <div class="kpi orange"><div class="kpi-top"><span class="kpi-label">AVERAGE PRICE / UNIT</span><span class="kpi-icon">📈</span></div><h2 id="averagePrice">₹0</h2><small>Weighted purchase average</small></div>
+ <div class="kpi pink"><div class="kpi-top"><span class="kpi-label">FUEL TRANSACTIONS</span><span class="kpi-icon">🚚</span></div><h2 id="recordCount">0</h2><small>Saved database records</small></div>
+</section>
+
+<div class="section-heading"><h3>Visual Analytics</h3><span>INTERACTIVE CHARTS</span></div>
+
+<section class="grid">
+ <div class="panel">
+  <div class="panel-head"><div><h3>Fuel Expenditure Trend</h3><p>Daily fuel purchase spending</p></div><span class="chart-badge">TREND ANALYSIS</span></div>
+  <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><div><h3>Fuel Type Distribution</h3><p>Spending by fuel category</p></div><span class="chart-badge">DISTRIBUTION</span></div>
+  <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+ </div>
+</section>
+
+<section class="grid">
+ <div class="panel">
+  <div class="panel-head"><div><h3>Vehicle Spending Comparison</h3><p>Which vehicles consume the highest fuel budget?</p></div><span class="chart-badge">VEHICLE ANALYSIS</span></div>
+  <div class="chart-wrap"><canvas id="vehicleChart"></canvas></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><div><h3>Intelligence & Insights</h3><p>Observations from saved records</p></div><span class="chart-badge">SMART INSIGHTS</span></div>
+  <div class="insight-box" id="insight">Add fuel records to generate insights.</div>
+  <div class="alert-box" id="anomaly">Price monitoring will begin when records are available.</div>
+ </div>
+</section>
+
+<div class="section-heading"><h3>Fuel Transaction Workspace</h3><span>ADD · EDIT · MANAGE</span></div>
+
+<section class="grid">
+ <div class="panel">
+  <div class="panel-head"><div><h3 id="formTitle">✦ Add Fuel Transaction</h3><p>Record a new purchase in your logistics database.</p></div></div>
+
+  <form id="fuelForm">
+   <input type="hidden" id="recordId">
+
+   <div class="form-grid">
+    <div class="field">
+     <label>SHIPMENT CODE *</label>
+     <input id="shipmentCode" list="shipmentOptions" placeholder="LOGI-1001" required>
+     <datalist id="shipmentOptions"></datalist>
+    </div>
+
+    <div class="field">
+     <label>VEHICLE NUMBER *</label>
+     <input id="vehicleNumber" placeholder="TN30AB1234" required>
+    </div>
+
+    <div class="field">
+     <label>FUEL TYPE *</label>
+     <select id="fuelType" required>
+      <option value="">Select fuel</option>
+      <option>Diesel</option>
+      <option>Petrol</option>
+      <option>CNG</option>
+      <option>Electric</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>QUANTITY (LITRES / UNITS) *</label>
+     <input type="number" id="quantity" min="0.01" step="0.01" required>
+    </div>
+
+    <div class="field">
+     <label>PRICE PER LITRE / UNIT (₹) *</label>
+     <input type="number" id="price" min="0.01" step="0.01" required>
+    </div>
+
+    <div class="field">
+     <label>FUEL DATE *</label>
+     <input type="date" id="fuelDate" required>
+    </div>
+
+    <div class="field">
+     <label>FUEL STATION</label>
+     <input id="station" placeholder="Station name">
+    </div>
+
+    <div class="field">
+     <label>ODOMETER (KM)</label>
+     <input type="number" id="odometer" min="0" step="0.1" placeholder="Optional">
+    </div>
+
+    <div class="full estimate">
+     ESTIMATED PURCHASE TOTAL &nbsp;
+     <strong id="estimatedTotal">₹0.00</strong>
+    </div>
+
+    <div class="full actions">
+     <button class="btn" type="submit" id="saveButton">✦ Save Fuel Record</button>
+     <button class="btn secondary" type="button" onclick="resetForm()">Clear Form</button>
+    </div>
+   </div>
+
+   <div id="message"></div>
+  </form>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head"><div><h3>Fuel Quantity Breakdown</h3><p>Recorded quantity by fuel category</p></div><span class="chart-badge">CONSUMPTION</span></div>
+  <div class="chart-wrap"><canvas id="quantityChart"></canvas></div>
+  <div class="insight-box">💡 Compare fuel types to understand your purchase mix. Actual mileage analysis requires odometer readings across multiple trips.</div>
+ </div>
+</section>
+
+<div class="section-heading"><h3>Fuel Transaction Ledger</h3><span>MYSQL RECORDS</span></div>
+
+<section class="panel">
+ <div class="panel-head">
+  <div><h3>Purchase History</h3><p>Search, update, delete and export fuel records.</p></div>
+  <input class="search" id="search" placeholder="Search vehicle or shipment..." oninput="renderTable()">
+ </div>
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>DATE</th><th>SHIPMENT</th><th>VEHICLE</th><th>FUEL</th>
+     <th>QUANTITY</th><th>PRICE / UNIT</th><th>TOTAL</th><th>ACTIONS</th>
+    </tr>
+   </thead>
+   <tbody id="fuelTable">
+    <tr><td colspan="8">Loading records...</td></tr>
+   </tbody>
+  </table>
+ </div>
+
+ <div class="actions" style="margin-top:17px">
+  <button class="btn secondary" onclick="exportCSV()">↓ Export CSV</button>
+  <button class="btn secondary" onclick="loadData()">↻ Refresh Data</button>
+ </div>
+</section>
+
+</main>
+
+<script>
+const API = "/api/v1/fuel-records";
+const CSRF_API = "/api/auth/csrf";
+
+let records = [];
+let charts = {};
+let csrfToken = null;
+
+const $ = id => document.getElementById(id);
+
+const money = value =>
+ "₹" + Number(value || 0).toLocaleString("en-IN", {
+  maximumFractionDigits: 2
+ });
+
+const safe = value =>
+ String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+
+$("fuelDate").value = new Date().toISOString().slice(0,10);
+
+/* CSRF TOKEN HANDLING */
+
+function readCookie(name) {
+ const prefix = name + "=";
+ const item = document.cookie.split(";")
+  .map(v => v.trim())
+  .find(v => v.startsWith(prefix));
+
+ return item ? decodeURIComponent(item.substring(prefix.length)) : null;
+}
+
+async function refreshCsrfToken() {
+ try {
+  const response = await fetch(CSRF_API, {
+   method:"GET",
+   credentials:"same-origin",
+   headers:{"Accept":"application/json"}
+  });
+
+  if(response.ok) {
+   const data = await response.json();
+   csrfToken = data.token || data.csrfToken || data.value || null;
+  }
+ } catch(error) {
+  console.error("CSRF token error:",error);
+ }
+
+ if(!csrfToken) {
+  csrfToken = readCookie("XSRF-TOKEN");
+ }
+
+ return csrfToken;
+}
+
+async function secureFetch(url, options = {}) {
+ const method = (options.method || "GET").toUpperCase();
+
+ const requestOptions = {
+  ...options,
+  method,
+  credentials:"same-origin",
+  headers:{...(options.headers || {})}
+ };
+
+ if(!["GET","HEAD","OPTIONS","TRACE"].includes(method)) {
+  const token = csrfToken || await refreshCsrfToken();
+
+  if(!token) {
+   throw new Error("Security token unavailable. Refresh the page and log in again.");
+  }
+
+  requestOptions.headers["X-XSRF-TOKEN"] = token;
+ }
+
+ return fetch(url,requestOptions);
+}
+
+function showMessage(message, success = false) {
+ $("message").textContent = message;
+ $("message").style.color = success ? "#159a70" : "#c0392b";
+}
+
+/* ESTIMATED TOTAL */
+
+function calculatePreview() {
+ const total =
+  (Number($("quantity").value) || 0) *
+  (Number($("price").value) || 0);
+
+ $("estimatedTotal").textContent = money(total);
+}
+
+$("quantity").addEventListener("input",calculatePreview);
+$("price").addEventListener("input",calculatePreview);
+
+/* LOAD SHIPMENTS */
+
+async function loadShipments() {
+ try {
+  const response = await secureFetch("/api/v1/shipments");
+
+  if(!response.ok) return;
+
+  const shipments = await response.json();
+
+  $("shipmentOptions").innerHTML = shipments
+   .map(s => `<option value="${safe(s.shipmentCode)}">`)
+   .join("");
+
+ } catch(error) {
+  console.error("Shipment loading error:",error);
+ }
+}
+
+/* LOAD FUEL RECORDS */
+
+async function loadData() {
+ try {
+  const response = await secureFetch(API);
+
+  if(response.status === 401 || response.status === 403) {
+   throw new Error("Access denied. Please log in again and refresh this page.");
+  }
+
+  if(!response.ok) {
+   throw new Error("Unable to load fuel records. HTTP " + response.status);
+  }
+
+  records = await response.json();
+
+  updateDashboard();
+
+  showMessage("Fuel records loaded successfully.",true);
+
+ } catch(error) {
+  $("fuelTable").innerHTML =
+   '<tr><td colspan="8">Unable to load records. Check your login and backend.</td></tr>';
+
+  showMessage(error.message);
+ }
+}
+
+/* UPDATE DASHBOARD */
+
+function updateDashboard() {
+ const spend = records.reduce(
+  (sum,r) => sum + Number(r.totalCost || 0),0
+ );
+
+ const litres = records.reduce(
+  (sum,r) => sum + Number(r.quantityLitres || 0),0
+ );
+
+ $("totalSpend").textContent = money(spend);
+
+ $("totalLitres").textContent =
+  litres.toLocaleString("en-IN",{maximumFractionDigits:2}) + " L";
+
+ $("averagePrice").textContent =
+  money(litres ? spend/litres : 0);
+
+ $("recordCount").textContent = records.length;
+
+ renderTable();
+ drawCharts();
+ buildInsights(spend,litres);
+}
+
+/* TRANSACTION TABLE */
+
+function renderTable() {
+ const term = $("search").value.toLowerCase();
+
+ const filtered = records.filter(r =>
+  [r.shipmentCode,r.vehicleNumber,r.fuelType,r.fuelStation]
+   .some(v => String(v || "").toLowerCase().includes(term))
+ );
+
+ $("fuelTable").innerHTML = filtered.length
+  ? filtered.map(r => `
+   <tr>
+    <td>${safe(r.fuelDate)}</td>
+    <td>${safe(r.shipmentCode)}</td>
+    <td><strong>${safe(r.vehicleNumber)}</strong></td>
+    <td><span class="pill">${safe(r.fuelType)}</span></td>
+    <td>${Number(r.quantityLitres || 0).toLocaleString("en-IN")} L</td>
+    <td>${money(r.pricePerLitre)}</td>
+    <td><strong>${money(r.totalCost)}</strong></td>
+    <td>
+     <button type="button" onclick="editRecord(${Number(r.id)})">Edit</button>
+     <button type="button" onclick="deleteRecord(${Number(r.id)})">Delete</button>
+    </td>
+   </tr>
+  `).join("")
+  : '<tr><td colspan="8">No matching records found.</td></tr>';
+}
+
+/* GROUP DATA */
+
+function groupBy(key) {
+ return records.reduce((result,r) => {
+  const name = r[key] || "Unknown";
+
+  result[name] =
+   (result[name] || 0) + Number(r.totalCost || 0);
+
+  return result;
+ },{});
+}
+
+/* CHARTS */
+
+const palette = [
+ "#8454d9","#e66eac","#31bcca",
+ "#ffad62","#54c99e","#688ee5"
+];
+
+function makeChart(id,type,labels,data,label) {
+ if(charts[id]) charts[id].destroy();
+
+ charts[id] = new Chart($(id),{
+  type,
+  data:{
+   labels,
+   datasets:[{
+    label,
+    data,
+    backgroundColor:
+     type === "line" ? "rgba(132,84,217,.15)" : palette,
+    borderColor:
+     type === "line" ? "#8454d9" : "#ffffff",
+    borderWidth:type === "line" ? 3 : 2,
+    fill:type === "line",
+    tension:.4,
+    pointRadius:type === "line" ? 4 : 0,
+    pointBackgroundColor:"#e66eac",
+    borderRadius:type === "bar" ? 8 : 0
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{
+    legend:{
+     display:type === "doughnut",
+     position:"bottom",
+     labels:{
+      usePointStyle:true,
+      padding:18,
+      font:{size:10}
+     }
+    }
+   },
+   scales:type === "doughnut" ? {} : {
+    x:{grid:{display:false}},
+    y:{beginAtZero:true,grid:{color:"#f1edf6"}}
+   }
+  }
+ });
+}
+
+function drawCharts() {
+ const daily = {};
+
+ records.forEach(r => {
+  const d = r.fuelDate || "Unknown";
+  daily[d] = (daily[d] || 0) + Number(r.totalCost || 0);
+ });
+
+ const dates = Object.keys(daily).sort();
+
+ makeChart(
+  "trendChart",
+  "line",
+  dates.length ? dates : ["No records"],
+  dates.length ? dates.map(d => daily[d]) : [0],
+  "Fuel spend (₹)"
+ );
+
+ const types = groupBy("fuelType");
+
+ makeChart(
+  "typeChart",
+  "doughnut",
+  Object.keys(types).length ? Object.keys(types) : ["No records"],
+  Object.keys(types).length ? Object.values(types) : [1],
+  "Fuel spend"
+ );
+
+ const vehicles = groupBy("vehicleNumber");
+
+ makeChart(
+  "vehicleChart",
+  "bar",
+  Object.keys(vehicles).length ? Object.keys(vehicles) : ["No records"],
+  Object.keys(vehicles).length ? Object.values(vehicles) : [0],
+  "Vehicle spend (₹)"
+ );
+
+ const quantities = {};
+
+ records.forEach(r => {
+  const name = r.fuelType || "Unknown";
+
+  quantities[name] =
+   (quantities[name] || 0) + Number(r.quantityLitres || 0);
+ });
+
+ makeChart(
+  "quantityChart",
+  "bar",
+  Object.keys(quantities).length ? Object.keys(quantities) : ["No records"],
+  Object.keys(quantities).length ? Object.values(quantities) : [0],
+  "Fuel quantity"
+ );
+}
+
+/* INTELLIGENCE AND INSIGHTS */
+
+function buildInsights(spend,litres) {
+ if(!records.length) {
+  $("insight").textContent =
+   "No fuel records yet. Add transactions to unlock your analytics.";
+
+  $("anomaly").textContent =
+   "Anomaly monitoring is waiting for historical data.";
+
+  return;
+ }
+
+ const top = Object.entries(groupBy("vehicleNumber"))
+  .sort((a,b) => b[1]-a[1])[0];
+
+ $("insight").innerHTML =
+  `<strong>✦ Spending insight</strong><br>
+   ${safe(top[0])} has the highest recorded fuel spending at
+   ${money(top[1])}. Overall, ${money(spend)} was spent across
+   ${litres.toFixed(2)} litres.`;
+
+ const prices = records
+  .map(r => Number(r.pricePerLitre || 0))
+  .filter(v => v > 0);
+
+ const average =
+  prices.reduce((a,b) => a+b,0)/(prices.length || 1);
+
+ const unusual = records.filter(
+  r => Number(r.pricePerLitre) > average*1.2
+ );
+
+ $("anomaly").innerHTML = unusual.length
+  ? `<strong>⚠ Price review alert</strong><br>
+     ${unusual.length} purchase(s) have a unit price more than
+     20% above the average. This is a rule-based flag, not an ML diagnosis.`
+  : `<strong>✓ Price monitoring</strong><br>
+     No recorded purchase is more than 20% above the average.
+     More historical data will improve monitoring.`;
+}
+
+/* SAVE AND UPDATE FUEL RECORD */
+
+$("fuelForm").addEventListener("submit",async event => {
+ event.preventDefault();
+
+ const payload = {
+  shipmentCode:$("shipmentCode").value.trim(),
+  vehicleNumber:$("vehicleNumber").value.trim(),
+  fuelType:$("fuelType").value,
+  quantityLitres:Number($("quantity").value),
+  pricePerLitre:Number($("price").value),
+  fuelDate:$("fuelDate").value,
+  fuelStation:$("station").value.trim() || null,
+  odometerReading:
+   $("odometer").value ? Number($("odometer").value) : null
+ };
+
+ const id = $("recordId").value;
+
+ const saveButton = $("saveButton");
+
+ saveButton.disabled = true;
+ saveButton.textContent = id ? "Updating..." : "Saving...";
+
+ try {
+  const response = await secureFetch(
+   id ? `${API}/${id}` : API,
+   {
+    method:id ? "PUT" : "POST",
+    headers:{
+     "Content-Type":"application/json",
+     "Accept":"application/json"
+    },
+    body:JSON.stringify(payload)
+   }
+  );
+
+  const result = await response.text();
+
+  if(response.status === 401 || response.status === 403) {
+   throw new Error(
+    "403 Forbidden: Login or CSRF token was rejected. Refresh the page and log in again."
+   );
+  }
+
+  if(!response.ok) {
+   throw new Error(
+    result || "Unable to save record. HTTP " + response.status
+   );
+  }
+
+  showMessage(
+   id ? "Fuel record updated successfully!" :
+        "Fuel record saved successfully!",
+   true
+  );
+
+  resetForm();
+  await loadData();
+
+ } catch(error) {
+  showMessage(error.message);
+
+ } finally {
+  saveButton.disabled = false;
+
+  saveButton.textContent =
+   $("recordId").value ? "Update Fuel Record" : "✦ Save Fuel Record";
+ }
+});
+
+/* EDIT RECORD */
+
+function editRecord(id) {
+ const r = records.find(item => Number(item.id) === id);
+
+ if(!r) return;
+
+ $("recordId").value = r.id;
+ $("shipmentCode").value = r.shipmentCode || "";
+ $("vehicleNumber").value = r.vehicleNumber || "";
+ $("fuelType").value = r.fuelType || "";
+ $("quantity").value = r.quantityLitres || "";
+ $("price").value = r.pricePerLitre || "";
+ $("fuelDate").value = r.fuelDate || "";
+ $("station").value = r.fuelStation || "";
+ $("odometer").value = r.odometerReading ?? "";
+
+ $("formTitle").textContent = "Edit Fuel Transaction";
+ $("saveButton").textContent = "Update Fuel Record";
+
+ calculatePreview();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* DELETE RECORD */
+
+async function deleteRecord(id) {
+ if(!confirm("Delete this fuel transaction permanently?")) return;
+
+ try {
+  const response = await secureFetch(
+   `${API}/${id}`,
+   {method:"DELETE"}
+  );
+
+  if(response.status === 401 || response.status === 403) {
+   throw new Error("Access denied. Refresh the page and log in again.");
+  }
+
+  if(!response.ok) {
+   throw new Error("Could not delete record. HTTP " + response.status);
+  }
+
+  showMessage("Fuel record deleted successfully!",true);
+
+  await loadData();
+
+ } catch(error) {
+  showMessage(error.message);
+ }
+}
+
+/* CLEAR FORM */
+
+function resetForm() {
+ $("fuelForm").reset();
+
+ $("recordId").value = "";
+
+ $("fuelDate").value =
+  new Date().toISOString().slice(0,10);
+
+ $("formTitle").textContent =
+  "✦ Add Fuel Transaction";
+
+ $("saveButton").textContent =
+  "✦ Save Fuel Record";
+
+ calculatePreview();
+}
+
+/* EXPORT CSV */
+
+function exportCSV() {
+ const headers = [
+  "Date","Shipment","Vehicle","Fuel Type",
+  "Quantity","Price","Total","Station"
+ ];
+
+ const rows = records.map(r => [
+  r.fuelDate,
+  r.shipmentCode,
+  r.vehicleNumber,
+  r.fuelType,
+  r.quantityLitres,
+  r.pricePerLitre,
+  r.totalCost,
+  r.fuelStation
+ ]);
+
+ const csv = [headers,...rows]
+  .map(row =>
+   row.map(v =>
+    '"' + String(v ?? "").replace(/"/g,'""') + '"'
+   ).join(",")
+  )
+  .join("\n");
+
+ const link = document.createElement("a");
+
+ link.href = URL.createObjectURL(
+  new Blob([csv],{type:"text/csv"})
+ );
+
+ link.download = "logiwise-fuel-report.csv";
+
+ link.click();
+
+ URL.revokeObjectURL(link.href);
+}
+
+/* INITIALIZE PAGE */
+
+async function initializeFuelPage() {
+ await refreshCsrfToken();
+
+ await Promise.all([
+  loadShipments(),
+  loadData()
+ ]);
+}
+
+initializeFuelPage();
+
+</script>
+</body>
+</html>

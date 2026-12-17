@@ -1,0 +1,1236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Delivery Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --purple:#5526a8;--dark:#25134b;--bg:#f6f3fc;
+ --cyan:#17b9c7;--pink:#ed62a5;--orange:#ff9b58;
+ --green:#16a879;--text:#30234a;--muted:#837b96;
+}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.sidebar{
+ position:fixed;top:0;left:0;width:245px;height:100vh;
+ background:linear-gradient(180deg,#21113f,#432078 65%,#612ca6);
+ color:white;padding:25px 17px;overflow-y:auto;z-index:10
+}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px;padding:8px 10px}
+.brand span{color:#54e2e5}
+.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:2px;color:#c9b6eb;margin-top:5px}
+.nav-title{font-size:10px;letter-spacing:2px;color:#bca9dc;margin:30px 12px 12px}
+.nav a{display:block;text-decoration:none;color:#e1d7f2;padding:12px 13px;border-radius:10px;font-size:13px;margin:4px 0;transition:.2s}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#8251d3,#6840ae);color:white}
+.sidebar-foot{font-size:11px;color:#c4b4df;margin:30px 10px}
+.main{margin-left:245px;padding:28px 32px 50px;max-width:1700px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.topbar h2{font-size:20px;margin:5px 0}
+.live{background:#e1f8ef;color:#11845e;padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700}
+.hero{
+ background:linear-gradient(115deg,#49218e,#7945c4 52%,#d45da6);
+ padding:30px 32px;border-radius:22px;color:white;
+ display:flex;justify-content:space-between;align-items:center;gap:20px;
+ box-shadow:0 12px 30px #6533a52c
+}
+.hero h1{font-size:29px;margin:0 0 10px}
+.hero p{margin:0;color:#f0e6ff;font-size:13px;line-height:1.7;max-width:650px}
+.hero-icon{font-size:65px;opacity:.9}
+.hero-tag{display:inline-block;margin-top:16px;background:#ffffff25;padding:8px 13px;border-radius:20px;font-size:11px}
+.section-title{font-size:17px;font-weight:800;margin:28px 0 15px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.kpi{background:white;padding:19px;border-radius:17px;box-shadow:0 5px 20px #38205d0a;border:1px solid #eee9f6;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;width:65px;height:65px;border-radius:50%;right:-18px;top:-20px;background:var(--shade);opacity:.16}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:700}
+.kpi-value{font-size:27px;font-weight:900;margin:11px 0 5px;overflow-wrap:anywhere}
+.kpi-note{font-size:11px;color:var(--muted)}
+.kpi-icon{font-size:21px;float:right}
+.content-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:17px;margin-top:18px}
+.panel{background:white;border-radius:17px;padding:21px;border:1px solid #eee9f6;box-shadow:0 5px 20px #38205d08;min-width:0}
+.panel h3{font-size:15px;margin:0 0 5px}
+.panel-sub{font-size:11px;color:var(--muted);margin-bottom:17px}
+.chart-wrap{height:245px;position:relative}
+.chart-wrap.tall{height:280px}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:17px}
+.insight{padding:18px;border-radius:15px;min-height:120px}
+.insight strong{font-size:12px;display:block;margin-bottom:8px}
+.insight p{font-size:11px;line-height:1.7;margin:0}
+.i1{background:#e9f8fb;color:#176d80}
+.i2{background:#fff0f6;color:#9b3971}
+.i3{background:#fff4e8;color:#a75c1c}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:11px;font-weight:700;color:#655b77;margin-bottom:7px}
+.field input,.field select,.field textarea{
+ width:100%;border:1px solid #e5deef;border-radius:9px;padding:11px;
+ font:inherit;font-size:12px;background:#fff;color:var(--text);outline:none
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#8955d2;box-shadow:0 0 0 3px #8955d21a}
+.field textarea{resize:vertical;min-height:40px}
+.form-actions{display:flex;gap:10px;margin-top:17px;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(.97)}
+.primary{background:linear-gradient(100deg,#6432b2,#a24fc3);color:white}
+.secondary{background:#eee8f7;color:#56348a}
+.teal{background:#dff7f3;color:#087b6a}
+.table-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.table-tools input,.table-tools select{padding:10px;border:1px solid #e7e0ef;border-radius:9px;font-size:12px;outline:none}
+.table-tools input{flex:1;min-width:180px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;background:#f7f3fc;color:#766a8c;padding:13px 11px;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:13px 11px;border-bottom:1px solid #f0edf5;font-size:11px}
+tr:hover td{background:#fcfaff}
+.status{padding:5px 9px;border-radius:20px;font-weight:700;font-size:10px;display:inline-block}
+.ON_TIME{background:#e0f8ed;color:#12865d}
+.DELAYED{background:#ffe8ed;color:#c13f66}
+.IN_TRANSIT{background:#e9edff;color:#4f60b4}
+.PENDING{background:#fff2dd;color:#a36a17}
+.action{border:0;padding:6px 9px;border-radius:6px;cursor:pointer;margin:2px;font-size:10px}
+.edit{background:#eee7ff;color:#6336a9}
+.delete{background:#ffe8ed;color:#bd3c61}
+.notice{padding:12px 15px;border-radius:10px;font-size:12px;margin:14px 0;display:none}
+.notice.success{display:block;background:#e5f8ee;color:#13764e}
+.notice.error{display:block;background:#ffe9ed;color:#b53355}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.footer{text-align:center;font-size:10px;color:#9990aa;margin-top:30px}
+.driver-rate{font-weight:800;color:#168a68}
+.performance-note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
+@media(max-width:1100px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .sidebar{position:relative;width:100%;height:auto;max-height:260px}
+ .main{margin-left:0;padding:18px}
+ .hero{padding:23px}.hero h1{font-size:23px}.hero-icon{font-size:42px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .insight-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .kpis{grid-template-columns:1fr 1fr}
+ .form-grid{grid-template-columns:1fr}
+ .main{padding:13px}
+ .kpi-value{font-size:22px}
+ .hero{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="brand">LOGI<span>WISE</span><small>INTELLIGENT LOGISTICS</small></div>
+ <div class="nav-title">WORKSPACE</div>
+ <nav class="nav">
+  <a href="/">◈ Overview Dashboard</a>
+  <a href="/pages/shipments.html">▣ Shipment Management</a>
+  <a href="/pages/expenses.html">▤ Expense Management</a>
+  <a href="/pages/fuel.html">◉ Fuel Cost Analysis</a>
+  <a href="/pages/routes.html">⌁ Route Cost Analysis</a>
+  <a href="/pages/vehicles.html">▰ Vehicle Cost Analysis</a>
+  <a href="/pages/drivers.html">♙ Driver Cost Analysis</a>
+  <a href="/pages/operational-expenses.html">◇ Toll & Operational Expenses</a>
+  <a href="/pages/leakage.html">⚠ Cost Leakage Detection</a>
+  <a class="active" href="/pages/delivery.html">✈ Delivery Performance</a>
+  <a href="/pages/profitability.html">₹ Profitability & Savings</a>
+  <a href="/pages/trends.html">⌁ Comparative & Trends</a>
+  <a href="/pages/reports.html">▧ Reports Centre</a>
+  <a href="/pages/prediction.html">🧠 Cost Predictor</a>
+  <a href="/pages/settings.html">⚙ Settings</a>
+ </nav>
+ <div class="sidebar-foot">LOGIWISE Research Edition<br>Spring Boot + MySQL</div>
+</aside>
+
+<main class="main">
+
+ <div class="topbar">
+  <div>
+   <div class="breadcrumb">LOGIWISE / Operations / Delivery Intelligence</div>
+   <h2>Delivery Performance Centre</h2>
+  </div>
+  <div class="live">● LIVE DATA</div>
+ </div>
+
+ <section class="hero">
+  <div>
+   <h1>Delivery Intelligence ✈</h1>
+   <p>Transform delivery operations into measurable performance. Monitor punctuality, identify delays, understand delivery costs and evaluate driver performance with operational analytics.</p>
+   <span class="hero-tag">✦ PERFORMANCE MONITORING · DELAY ANALYTICS · COST INTELLIGENCE</span>
+  </div>
+  <div class="hero-icon">📦</div>
+ </section>
+
+ <section class="kpis">
+  <div class="kpi" style="--shade:#17b9c7">
+   <span class="kpi-icon">📦</span>
+   <div class="kpi-label">TOTAL DELIVERIES</div>
+   <div class="kpi-value" id="total">0</div>
+   <div class="kpi-note">All recorded delivery jobs</div>
+  </div>
+  <div class="kpi" style="--shade:#16a879">
+   <span class="kpi-icon">⚡</span>
+   <div class="kpi-label">ON-TIME DELIVERIES</div>
+   <div class="kpi-value" id="ontime">0</div>
+   <div class="kpi-note">Completed on or before expected date</div>
+  </div>
+  <div class="kpi" style="--shade:#ed62a5">
+   <span class="kpi-icon">⏰</span>
+   <div class="kpi-label">DELAYED DELIVERIES</div>
+   <div class="kpi-value" id="delayed">0</div>
+   <div class="kpi-note">Completed after expected date</div>
+  </div>
+  <div class="kpi" style="--shade:#ff9b58">
+   <span class="kpi-icon">📊</span>
+   <div class="kpi-label">ON-TIME RATE</div>
+   <div class="kpi-value" id="rate">0%</div>
+   <div class="kpi-note">Among completed deliveries</div>
+  </div>
+  <div class="kpi" style="--shade:#7956d9">
+   <span class="kpi-icon">⌛</span>
+   <div class="kpi-label">AVERAGE DELAY</div>
+   <div class="kpi-value" id="avgDelay">0 hrs</div>
+   <div class="kpi-note">Average hours for delayed records</div>
+  </div>
+  <div class="kpi" style="--shade:#17b9c7">
+   <span class="kpi-icon">₹</span>
+   <div class="kpi-label">TOTAL DELIVERY COST</div>
+   <div class="kpi-value" id="totalCost">₹0</div>
+   <div class="kpi-note">Sum of recorded delivery costs</div>
+  </div>
+ </section>
+
+ <div class="content-grid">
+  <section class="panel">
+   <h3>Delivery Status Overview</h3>
+   <div class="panel-sub">Distribution of recorded delivery statuses</div>
+   <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+  </section>
+  <section class="panel">
+   <h3>Delivery Cost Distribution</h3>
+   <div class="panel-sub">Recorded delivery cost grouped by status</div>
+   <div class="chart-wrap"><canvas id="costChart"></canvas></div>
+  </section>
+ </div>
+
+ <div class="section-title">Delivery Trend Intelligence</div>
+ <section class="panel">
+  <h3>Monthly Delivery Performance</h3>
+  <div class="panel-sub">Delivery volume and punctuality based on recorded delivery dates</div>
+  <div class="chart-wrap tall"><canvas id="trendChart"></canvas></div>
+ </section>
+
+ <div class="section-title">Operational Intelligence</div>
+ <section class="insight-grid">
+  <div class="insight i1">
+   <strong>⚡ Punctuality Insight</strong>
+   <p id="punctualInsight">Add delivery records to analyse punctuality.</p>
+  </div>
+  <div class="insight i2">
+   <strong>⏰ Delay Intelligence</strong>
+   <p id="delayInsight">Delay patterns will appear after recording deliveries.</p>
+  </div>
+  <div class="insight i3">
+   <strong>₹ Cost Intelligence</strong>
+   <p id="costInsight">Delivery expenditure insights will appear here.</p>
+  </div>
+ </section>
+
+ <div class="section-title">Driver Performance Intelligence</div>
+ <section class="panel">
+  <h3>Driver Delivery Scorecard</h3>
+  <div class="panel-sub">Driver-wise delivery volume, completed jobs and punctuality</div>
+  <div class="table-wrap">
+   <table style="min-width:650px">
+    <thead>
+     <tr>
+      <th>Driver Code</th>
+      <th>Total Deliveries</th>
+      <th>Completed</th>
+      <th>On Time</th>
+      <th>Delayed</th>
+      <th>On-Time Rate</th>
+     </tr>
+    </thead>
+    <tbody id="driverTable">
+     <tr><td colspan="6" class="empty">Loading driver analytics...</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div class="performance-note">
+   Driver performance is calculated from delivery records assigned to each driver. It is an operational indicator, not a complete assessment of driver quality.
+  </div>
+ </section>
+
+ <div class="section-title">Register a Delivery</div>
+ <section class="panel">
+  <h3 id="formTitle">＋ New Delivery Record</h3>
+  <div class="panel-sub">Enter delivery information. Shipment code must already exist in LOGIWISE.</div>
+  <div id="notice" class="notice"></div>
+
+  <form id="deliveryForm">
+   <input type="hidden" id="recordId">
+   <div class="form-grid">
+    <div class="field">
+     <label>Delivery Code *</label>
+     <input id="deliveryCode" placeholder="DEL-001" required>
+    </div>
+    <div class="field">
+     <label>Shipment Code *</label>
+     <input id="shipmentCode" placeholder="LOGI-1001" required>
+    </div>
+    <div class="field">
+     <label>Driver Code</label>
+     <input id="driverCode" placeholder="DRV-001">
+    </div>
+    <div class="field">
+     <label>Vehicle Number</label>
+     <input id="vehicleNumber" placeholder="TN30AB1234">
+    </div>
+    <div class="field">
+     <label>Origin</label>
+     <input id="origin" placeholder="Salem">
+    </div>
+    <div class="field">
+     <label>Destination</label>
+     <input id="destination" placeholder="Chennai">
+    </div>
+    <div class="field">
+     <label>Dispatch Date *</label>
+     <input type="date" id="dispatchDate" required>
+    </div>
+    <div class="field">
+     <label>Expected Delivery Date *</label>
+     <input type="date" id="expectedDate" required>
+    </div>
+    <div class="field">
+     <label>Actual Delivery Date</label>
+     <input type="date" id="actualDate">
+    </div>
+    <div class="field">
+     <label>Delivery Status</label>
+     <select id="deliveryStatus">
+      <option value="IN_TRANSIT">In Transit</option>
+      <option value="PENDING">Pending</option>
+      <option value="ON_TIME">On Time</option>
+      <option value="DELAYED">Delayed</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Distance (KM)</label>
+     <input type="number" id="distanceKm" min="0" step="0.01" placeholder="350">
+    </div>
+    <div class="field">
+     <label>Delivery Cost (₹)</label>
+     <input type="number" id="deliveryCost" min="0" step="0.01" placeholder="12000">
+    </div>
+    <div class="field" style="grid-column:1/-1">
+     <label>Remarks</label>
+     <input id="remarks" placeholder="Delivery notes or delay explanation">
+    </div>
+   </div>
+   <div class="form-actions">
+    <button class="btn primary" type="submit" id="saveBtn">Save Delivery</button>
+    <button class="btn secondary" type="button" onclick="resetForm()">Clear Form</button>
+   </div>
+  </form>
+ </section>
+
+ <div class="section-title">Delivery Registry</div>
+ <section class="panel">
+  <div class="table-tools">
+   <input id="search" placeholder="Search delivery, shipment, driver or destination...">
+   <select id="statusFilter">
+    <option value="">All statuses</option>
+    <option value="ON_TIME">On Time</option>
+    <option value="DELAYED">Delayed</option>
+    <option value="IN_TRANSIT">In Transit</option>
+    <option value="PENDING">Pending</option>
+   </select>
+   <button class="btn teal" onclick="exportCSV()">↓ Export CSV</button>
+   <button class="btn secondary" onclick="loadData()">↻ Refresh</button>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Delivery</th>
+      <th>Shipment</th>
+      <th>Route</th>
+      <th>Driver</th>
+      <th>Expected</th>
+      <th>Actual</th>
+      <th>Status</th>
+      <th>Delay</th>
+      <th>Cost</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody id="deliveryTable">
+     <tr><td colspan="10" class="empty">Loading delivery records...</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div id="recordCount" class="panel-sub" style="margin-top:15px;margin-bottom:0">0 records</div>
+ </section>
+
+ <div class="footer">
+  LOGIWISE · Intelligent Logistics Cost Analysis and Optimization System · Delivery Intelligence
+ </div>
+</main>
+
+<script>
+const API = "/api/v1/deliveries";
+
+let deliveries = [];
+let statusChart = null;
+let costChart = null;
+let trendChart = null;
+
+const $ = id => document.getElementById(id);
+
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+});
+
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+}[c]));
+
+const dateValue = value => value ? String(value).slice(0, 10) : "—";
+
+/* =====================================================
+   SPRING SECURITY CSRF TOKEN
+===================================================== */
+async function getCsrfToken(){
+
+    const response = await fetch("/api/auth/csrf", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if(!response.ok){
+        throw new Error(
+            "Could not obtain CSRF token. Please log in again."
+        );
+    }
+
+    const data = await response.json();
+
+    if(!data.token){
+        throw new Error(
+            "CSRF token is missing. Check AuthController."
+        );
+    }
+
+    return {
+        token: data.token,
+        headerName: data.headerName || "X-XSRF-TOKEN"
+    };
+}
+
+/* =====================================================
+   SHOW NOTICE
+===================================================== */
+function showNotice(message, type){
+
+    const box = $("notice");
+
+    box.textContent = message;
+    box.className = "notice " + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    setTimeout(() => {
+        box.className = "notice";
+    }, 4500);
+}
+
+/* =====================================================
+   CALCULATE DELIVERY DELAY
+===================================================== */
+function getDelayHours(delivery){
+
+    const recordedDelay = Number(delivery.delayHours || 0);
+
+    if(recordedDelay > 0){
+        return recordedDelay;
+    }
+
+    const expected = delivery.expectedDeliveryDate;
+    const actual = delivery.actualDeliveryDate;
+
+    if(!expected || !actual){
+        return 0;
+    }
+
+    const expectedTime = new Date(expected).getTime();
+    const actualTime = new Date(actual).getTime();
+
+    if(!Number.isFinite(expectedTime) ||
+       !Number.isFinite(actualTime)){
+        return 0;
+    }
+
+    return Math.max(0, (actualTime - expectedTime) / 3600000);
+}
+
+/* =====================================================
+   COMPLETED DELIVERY CHECK
+===================================================== */
+function isCompleted(delivery){
+    return ["ON_TIME", "DELAYED"].includes(delivery.deliveryStatus);
+}
+
+/* =====================================================
+   LOAD DELIVERY DATA
+===================================================== */
+async function loadData(){
+
+    try{
+
+        const response = await fetch(API, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if(!response.ok){
+
+            if(response.status === 401){
+                throw new Error("Session expired. Please log in again.");
+            }
+
+            if(response.status === 403){
+                throw new Error("Access forbidden while loading deliveries. Check Spring Security permissions.");
+            }
+
+            throw new Error("Unable to retrieve delivery records. HTTP " + response.status);
+        }
+
+        const result = await response.json();
+
+        deliveries = Array.isArray(result) ? result : [];
+
+        renderAll();
+
+    }catch(error){
+
+        $("deliveryTable").innerHTML =
+            `<tr><td colspan="10" class="empty">
+            ${safe(error.message)}
+            </td></tr>`;
+
+        showNotice(error.message, "error");
+
+        console.error("Delivery loading error:", error);
+    }
+}
+
+/* =====================================================
+   MAIN ANALYTICS
+===================================================== */
+function renderAll(){
+
+    const completed = deliveries.filter(isCompleted);
+
+    const ontime = deliveries.filter(
+        d => d.deliveryStatus === "ON_TIME"
+    ).length;
+
+    const delayed = deliveries.filter(
+        d => d.deliveryStatus === "DELAYED"
+    ).length;
+
+    const rate = completed.length
+        ? ontime / completed.length * 100
+        : 0;
+
+    const totalCost = deliveries.reduce(
+        (sum, d) => sum + Number(d.deliveryCost || 0),
+        0
+    );
+
+    const delayedRecords = deliveries.filter(
+        d => d.deliveryStatus === "DELAYED"
+    );
+
+    const totalDelay = delayedRecords.reduce(
+        (sum, d) => sum + getDelayHours(d),
+        0
+    );
+
+    const avgDelay = delayedRecords.length
+        ? totalDelay / delayedRecords.length
+        : 0;
+
+    $("total").textContent = deliveries.length;
+    $("ontime").textContent = ontime;
+    $("delayed").textContent = delayed;
+    $("rate").textContent = rate.toFixed(1) + "%";
+    $("avgDelay").textContent = avgDelay.toFixed(1) + " hrs";
+    $("totalCost").textContent = money(totalCost);
+
+    $("punctualInsight").textContent = completed.length
+        ? `${rate.toFixed(1)}% of completed deliveries arrived on time. ${
+            rate >= 90
+                ? "Excellent punctuality based on current records."
+                : "Review delivery schedules and route planning to improve punctuality."
+        }`
+        : "No completed deliveries yet. Record actual delivery dates to measure punctuality.";
+
+    $("delayInsight").textContent = delayed
+        ? `${delayed} delivery record(s) are classified as delayed. Total recorded delay is ${totalDelay.toFixed(1)} hours, with an average of ${avgDelay.toFixed(1)} hours per delayed delivery.`
+        : "No completed delayed deliveries are currently recorded.";
+
+    $("costInsight").textContent = deliveries.length
+        ? `Total recorded delivery cost is ${money(totalCost)} across ${deliveries.length} delivery records. Average recorded cost is ${money(totalCost / deliveries.length)} per record.`
+        : "No delivery expenditure has been recorded yet.";
+
+    renderTable();
+    renderCharts();
+    renderDriverPerformance();
+}
+
+/* =====================================================
+   DELIVERY TABLE
+===================================================== */
+function renderTable(){
+
+    const query = $("search").value.toLowerCase();
+    const selectedStatus = $("statusFilter").value;
+
+    const rows = deliveries.filter(d => {
+
+        const text = [
+            d.deliveryCode,
+            d.shipmentCode,
+            d.driverCode,
+            d.vehicleNumber,
+            d.origin,
+            d.destination
+        ].join(" ").toLowerCase();
+
+        return text.includes(query) &&
+            (!selectedStatus || d.deliveryStatus === selectedStatus);
+    });
+
+    $("recordCount").textContent =
+        `Showing ${rows.length} of ${deliveries.length} records`;
+
+    if(!rows.length){
+
+        $("deliveryTable").innerHTML =
+            '<tr><td colspan="10" class="empty">No matching delivery records. Add a delivery using the form above.</td></tr>';
+
+        return;
+    }
+
+    $("deliveryTable").innerHTML = rows.map(d => {
+
+        const status = d.deliveryStatus || "PENDING";
+        const delay = getDelayHours(d);
+
+        return `
+            <tr>
+                <td><b>${safe(d.deliveryCode)}</b></td>
+                <td>${safe(d.shipmentCode)}</td>
+                <td>${safe(d.origin || "—")} → ${safe(d.destination || "—")}</td>
+                <td>${safe(d.driverCode || "—")}</td>
+                <td>${dateValue(d.expectedDeliveryDate)}</td>
+                <td>${dateValue(d.actualDeliveryDate)}</td>
+                <td>
+                    <span class="status ${safe(status)}">
+                        ${safe(status.replace("_", " "))}
+                    </span>
+                </td>
+                <td>${delay.toFixed(1)} hrs</td>
+                <td><b>${money(d.deliveryCost)}</b></td>
+                <td>
+                    <button class="action edit" onclick="editDelivery(${Number(d.id)})">Edit</button>
+                    <button class="action delete" onclick="deleteDelivery(${Number(d.id)})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+/* =====================================================
+   CHARTS
+===================================================== */
+function renderCharts(){
+
+    if(typeof Chart === "undefined"){
+        console.error("Chart.js did not load.");
+        return;
+    }
+
+    const statuses = ["ON_TIME", "DELAYED", "IN_TRANSIT", "PENDING"];
+
+    const labels = [
+        "On Time",
+        "Delayed",
+        "In Transit",
+        "Pending"
+    ];
+
+    const colors = [
+        "#18b987",
+        "#ed62a5",
+        "#6578e8",
+        "#ffad58"
+    ];
+
+    const counts = statuses.map(status =>
+        deliveries.filter(d => d.deliveryStatus === status).length
+    );
+
+    const totals = statuses.map(status =>
+        deliveries
+            .filter(d => d.deliveryStatus === status)
+            .reduce((sum, d) => sum + Number(d.deliveryCost || 0), 0)
+    );
+
+    if(statusChart) statusChart.destroy();
+    if(costChart) costChart.destroy();
+    if(trendChart) trendChart.destroy();
+
+    statusChart = new Chart($("statusChart"), {
+        type: "doughnut",
+        data: {
+            labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: colors,
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 17,
+                        font: { size: 10 }
+                    }
+                }
+            }
+        }
+    });
+
+    costChart = new Chart($("costChart"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{
+                label: "Delivery Cost (₹)",
+                data: totals,
+                backgroundColor: colors,
+                borderRadius: 7,
+                maxBarThickness: 48
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { size: 10 } }
+                },
+                x: {
+                    ticks: { font: { size: 10 } }
+                }
+            }
+        }
+    });
+
+    renderTrendChart();
+}
+
+/* =====================================================
+   MONTHLY DELIVERY TREND
+===================================================== */
+function renderTrendChart(){
+
+    const monthly = {};
+
+    deliveries.forEach(d => {
+
+        const date = d.actualDeliveryDate ||
+            d.dispatchDate ||
+            d.expectedDeliveryDate;
+
+        if(!date) return;
+
+        const key = String(date).slice(0, 7);
+
+        if(!/^\d{4}-\d{2}$/.test(key)) return;
+
+        if(!monthly[key]){
+            monthly[key] = {
+                total: 0,
+                ontime: 0,
+                delayed: 0
+            };
+        }
+
+        monthly[key].total++;
+
+        if(d.deliveryStatus === "ON_TIME"){
+            monthly[key].ontime++;
+        }
+
+        if(d.deliveryStatus === "DELAYED"){
+            monthly[key].delayed++;
+        }
+    });
+
+    const keys = Object.keys(monthly).sort();
+
+    const labels = keys.map(key => {
+
+        const [year, month] = key.split("-");
+        const date = new Date(Number(year), Number(month) - 1, 1);
+
+        return date.toLocaleString("en-IN", {
+            month: "short",
+            year: "2-digit"
+        });
+    });
+
+    const totalData = keys.map(key => monthly[key].total);
+    const ontimeData = keys.map(key => monthly[key].ontime);
+    const delayedData = keys.map(key => monthly[key].delayed);
+
+    trendChart = new Chart($("trendChart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: "Total Deliveries",
+                    data: totalData,
+                    borderColor: "#7956d9",
+                    backgroundColor: "#7956d922",
+                    fill: true,
+                    tension: .35,
+                    borderWidth: 3
+                },
+                {
+                    label: "On Time",
+                    data: ontimeData,
+                    borderColor: "#16a879",
+                    backgroundColor: "#16a879",
+                    tension: .35,
+                    borderWidth: 2
+                },
+                {
+                    label: "Delayed",
+                    data: delayedData,
+                    borderColor: "#ed62a5",
+                    backgroundColor: "#ed62a5",
+                    tension: .35,
+                    borderWidth: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18,
+                        font: { size: 10 }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+}
+
+/* =====================================================
+   DRIVER PERFORMANCE
+===================================================== */
+function renderDriverPerformance(){
+
+    const driverMap = {};
+
+    deliveries.forEach(d => {
+
+        const driver = (d.driverCode || "").trim();
+
+        if(!driver) return;
+
+        if(!driverMap[driver]){
+            driverMap[driver] = {
+                total: 0,
+                completed: 0,
+                ontime: 0,
+                delayed: 0
+            };
+        }
+
+        const item = driverMap[driver];
+
+        item.total++;
+
+        if(isCompleted(d)){
+            item.completed++;
+        }
+
+        if(d.deliveryStatus === "ON_TIME"){
+            item.ontime++;
+        }
+
+        if(d.deliveryStatus === "DELAYED"){
+            item.delayed++;
+        }
+    });
+
+    const drivers = Object.entries(driverMap)
+        .map(([driver, data]) => ({
+            driver,
+            ...data,
+            rate: data.completed
+                ? data.ontime / data.completed * 100
+                : 0
+        }))
+        .sort((a, b) => b.rate - a.rate);
+
+    if(!drivers.length){
+
+        $("driverTable").innerHTML =
+            '<tr><td colspan="6" class="empty">No driver codes are available in the delivery records.</td></tr>';
+
+        return;
+    }
+
+    $("driverTable").innerHTML = drivers.map(d => `
+        <tr>
+            <td><b>${safe(d.driver)}</b></td>
+            <td>${d.total}</td>
+            <td>${d.completed}</td>
+            <td>${d.ontime}</td>
+            <td>${d.delayed}</td>
+            <td class="driver-rate">${d.rate.toFixed(1)}%</td>
+        </tr>
+    `).join("");
+}
+
+/* =====================================================
+   SAVE OR UPDATE DELIVERY - CSRF PROTECTED
+===================================================== */
+$("deliveryForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const payload = {
+
+        deliveryCode: $("deliveryCode").value.trim(),
+        shipmentCode: $("shipmentCode").value.trim(),
+
+        driverCode: $("driverCode").value.trim() || null,
+        vehicleNumber: $("vehicleNumber").value.trim() || null,
+
+        origin: $("origin").value.trim() || null,
+        destination: $("destination").value.trim() || null,
+
+        dispatchDate: $("dispatchDate").value,
+        expectedDeliveryDate: $("expectedDate").value,
+        actualDeliveryDate: $("actualDate").value || null,
+
+        deliveryStatus: $("deliveryStatus").value,
+
+        distanceKm: Number($("distanceKm").value || 0),
+        deliveryCost: Number($("deliveryCost").value || 0),
+
+        remarks: $("remarks").value.trim() || null
+    };
+
+    if(payload.expectedDeliveryDate < payload.dispatchDate){
+
+        showNotice(
+            "Expected delivery date cannot be before dispatch date.",
+            "error"
+        );
+
+        return;
+    }
+
+    if(payload.actualDeliveryDate &&
+       payload.actualDeliveryDate < payload.dispatchDate){
+
+        showNotice(
+            "Actual delivery date cannot be before dispatch date.",
+            "error"
+        );
+
+        return;
+    }
+
+    const id = $("recordId").value;
+    const url = id ? `${API}/${id}` : API;
+
+    try{
+
+        const csrfData = await getCsrfToken();
+
+        const response = await fetch(url, {
+            method: id ? "PUT" : "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                [csrfData.headerName]: csrfData.token
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if(!response.ok){
+
+            const errorText = await response.text();
+
+            let errorMessage = errorText;
+
+            try{
+                const errorJson = JSON.parse(errorText);
+
+                errorMessage =
+                    errorJson.message ||
+                    errorJson.error ||
+                    errorText;
+            }catch(e){}
+
+            throw new Error(
+                errorMessage ||
+                "Could not save delivery. Check the shipment code and entered values."
+            );
+        }
+
+        showNotice(
+            id
+                ? "Delivery updated successfully!"
+                : "Delivery saved successfully!",
+            "success"
+        );
+
+        resetForm();
+
+        await loadData();
+
+    }catch(error){
+
+        showNotice(error.message, "error");
+        console.error("Delivery save error:", error);
+    }
+});
+
+/* =====================================================
+   EDIT DELIVERY
+===================================================== */
+function editDelivery(id){
+
+    const d = deliveries.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if(!d) return;
+
+    $("recordId").value = d.id;
+
+    $("deliveryCode").value = d.deliveryCode || "";
+    $("shipmentCode").value = d.shipmentCode || "";
+    $("driverCode").value = d.driverCode || "";
+    $("vehicleNumber").value = d.vehicleNumber || "";
+
+    $("origin").value = d.origin || "";
+    $("destination").value = d.destination || "";
+
+    $("dispatchDate").value =
+        dateValue(d.dispatchDate) === "—" ? "" : dateValue(d.dispatchDate);
+
+    $("expectedDate").value =
+        dateValue(d.expectedDeliveryDate) === "—" ? "" : dateValue(d.expectedDeliveryDate);
+
+    $("actualDate").value =
+        dateValue(d.actualDeliveryDate) === "—" ? "" : dateValue(d.actualDeliveryDate);
+
+    $("deliveryStatus").value = d.deliveryStatus || "IN_TRANSIT";
+
+    $("distanceKm").value = d.distanceKm ?? "";
+    $("deliveryCost").value = d.deliveryCost ?? "";
+    $("remarks").value = d.remarks || "";
+
+    $("formTitle").textContent = "✎ Edit Delivery Record";
+    $("saveBtn").textContent = "Update Delivery";
+
+    $("deliveryForm").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+/* =====================================================
+   DELETE DELIVERY - CSRF PROTECTED
+===================================================== */
+async function deleteDelivery(id){
+
+    const d = deliveries.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if(!d || !confirm(
+        `Delete delivery ${d.deliveryCode}? This cannot be undone.`
+    )){
+        return;
+    }
+
+    try{
+
+        const csrfData = await getCsrfToken();
+
+        const response = await fetch(`${API}/${id}`, {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: {
+                [csrfData.headerName]: csrfData.token
+            }
+        });
+
+        if(!response.ok){
+
+            const errorText = await response.text();
+
+            throw new Error(
+                errorText || "Unable to delete delivery. HTTP " + response.status
+            );
+        }
+
+        showNotice(
+            "Delivery deleted successfully.",
+            "success"
+        );
+
+        await loadData();
+
+    }catch(error){
+
+        showNotice(error.message, "error");
+        console.error("Delivery delete error:", error);
+    }
+}
+
+/* =====================================================
+   RESET FORM
+===================================================== */
+function resetForm(){
+
+    $("deliveryForm").reset();
+
+    $("recordId").value = "";
+
+    $("formTitle").textContent = "＋ New Delivery Record";
+    $("saveBtn").textContent = "Save Delivery";
+}
+
+/* =====================================================
+   CSV EXPORT
+===================================================== */
+function exportCSV(){
+
+    if(!deliveries.length){
+
+        alert("There are no delivery records to export.");
+
+        return;
+    }
+
+    const columns = [
+        "deliveryCode",
+        "shipmentCode",
+        "driverCode",
+        "vehicleNumber",
+        "origin",
+        "destination",
+        "dispatchDate",
+        "expectedDeliveryDate",
+        "actualDeliveryDate",
+        "deliveryStatus",
+        "distanceKm",
+        "deliveryCost",
+        "delayHours",
+        "remarks"
+    ];
+
+    const csv = [
+        columns.join(","),
+        ...deliveries.map(d =>
+            columns.map(k =>
+                `"${String(d[k] ?? "").replace(/"/g, '""')}"`
+            ).join(",")
+        )
+    ].join("\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = "LOGIWISE_Delivery_Report.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+/* =====================================================
+   SEARCH AND FILTER
+===================================================== */
+$("search").addEventListener("input", renderTable);
+$("statusFilter").addEventListener("change", renderTable);
+
+/* =====================================================
+   INITIAL LOAD
+===================================================== */
+loadData();
+
+</script>
+</body>
+</html>

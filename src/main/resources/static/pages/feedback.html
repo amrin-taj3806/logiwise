@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Feedback | LOGIWISE</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b1020;
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #a78bfa;
+        }
+
+        .brand span {
+            color: #22d3ee;
+        }
+
+        .back-link {
+            color: #c4b5fd;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .hero {
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 22px;
+        }
+
+        .card {
+            background: #151d32;
+            border: 1px solid #29344d;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        select, textarea {
+            width: 100%;
+            background: #0d1528;
+            color: white;
+            border: 1px solid #35425e;
+            border-radius: 10px;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        select:focus, textarea:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 10px;
+        }
+
+        .star {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-size: 35px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .rating-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(110deg, #7c3aed, #2563eb);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .history-item {
+            background: #0d1528;
+            border: 1px solid #29344d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 13px;
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-category {
+            color: #c4b5fd;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .history-rating {
+            color: #fbbf24;
+        }
+
+        .history-comment {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .history-date {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div class="brand">LOGI<span>WISE</span></div>
+        <a href="/" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <div class="hero">
+        <h1>Customer Feedback</h1>
+        <p>
+            Your feedback helps us improve logistics operations,
+            cost intelligence and the LOGIWISE experience.
+        </p>
+    </div>
+
+    <div class="layout">
+
+        <section class="card">
+            <h2>Share Your Experience</h2>
+
+            <form id="feedbackForm">
+
+                <div class="field">
+                    <label>Overall Rating</label>
+
+                    <div class="stars" id="stars">
+                        <button type="button" class="star" data-rating="1" aria-label="1 star">★</button>
+                        <button type="button" class="star" data-rating="2" aria-label="2 stars">★</button>
+                        <button type="button" class="star" data-rating="3" aria-label="3 stars">★</button>
+                        <button type="button" class="star" data-rating="4" aria-label="4 stars">★</button>
+                        <button type="button" class="star" data-rating="5" aria-label="5 stars">★</button>
+                    </div>
+
+                    <p class="rating-label" id="ratingLabel">Select a rating from 1 to 5</p>
+                </div>
+
+                <div class="field">
+                    <label for="category">Feedback Category</label>
+
+                    <select id="category" required>
+                        <option value="">Select a category</option>
+                        <option value="Dashboard">Dashboard Experience</option>
+                        <option value="Cost Analysis">Cost Analysis</option>
+                        <option value="Shipment Management">Shipment Management</option>
+                        <option value="Reports">Reports and Analytics</option>
+                        <option value="Performance">Application Performance</option>
+                        <option value="Suggestion">Feature Suggestion</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="comments">Your Comments</label>
+
+                    <textarea
+                        id="comments"
+                        minlength="5"
+                        maxlength="1000"
+                        placeholder="Tell us about your experience or suggestions..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitButton">
+                    Submit Feedback →
+                </button>
+
+                <p class="message" id="message" aria-live="polite"></p>
+
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>My Feedback History</h2>
+
+            <div id="feedbackHistory">
+                <p class="empty">Loading your feedback history...</p>
+            </div>
+        </section>
+
+    </div>
+
+</div>
+
+<script>
+    let selectedRating = 0;
+
+    const stars = document.querySelectorAll(".star");
+    const ratingLabel = document.getElementById("ratingLabel");
+    const feedbackForm = document.getElementById("feedbackForm");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+    const historyContainer = document.getElementById("feedbackHistory");
+
+    const ratingTexts = [
+        "Poor",
+        "Fair",
+        "Good",
+        "Very Good",
+        "Excellent"
+    ];
+
+    let csrfData = null;
+
+    async function initializeCsrf() {
+        const response = await fetch("/api/auth/csrf", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to initialize secure request.");
+        }
+
+        csrfData = await response.json();
+    }
+
+    stars.forEach(star => {
+        star.addEventListener("click", () => {
+            selectedRating = Number(star.dataset.rating);
+
+            stars.forEach(item => {
+                item.classList.toggle(
+                    "active",
+                    Number(item.dataset.rating) <= selectedRating
+                );
+            });
+
+            ratingLabel.textContent =
+                selectedRating + " / 5 - " +
+                ratingTexts[selectedRating - 1];
+        });
+    });
+
+    feedbackForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (selectedRating < 1 || selectedRating > 5) {
+            message.textContent = "Please select a rating.";
+            message.className = "message error";
+            return;
+        }
+
+        const category = document.getElementById("category").value;
+        const comments = document.getElementById("comments").value.trim();
+
+        if (!category || comments.length < 5) {
+            message.textContent = "Please complete all fields correctly.";
+            message.className = "message error";
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+        message.textContent = "";
+
+        try {
+            if (!csrfData) {
+                await initializeCsrf();
+            }
+
+            const response = await fetch("/api/feedback", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrfData.headerName]: csrfData.token
+                },
+                body: JSON.stringify({
+                    rating: selectedRating,
+                    category: category,
+                    comments: comments
+                })
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Feedback submission failed."
+                );
+            }
+
+            message.textContent = result.message;
+            message.className = "message success";
+
+            feedbackForm.reset();
+            selectedRating = 0;
+
+            stars.forEach(star => star.classList.remove("active"));
+            ratingLabel.textContent = "Select a rating from 1 to 5";
+
+            await loadFeedbackHistory();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.className = "message error";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit Feedback →";
+        }
+    });
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    async function loadFeedbackHistory() {
+        try {
+            const response = await fetch("/api/feedback/my", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not load feedback history.");
+            }
+
+            const feedbackList = await response.json();
+
+            if (!feedbackList.length) {
+                historyContainer.innerHTML =
+                    '<p class="empty">You have not submitted feedback yet. Your submissions will appear here.</p>';
+                return;
+            }
+
+            historyContainer.innerHTML = feedbackList.map(item => `
+                <div class="history-item">
+                    <div class="history-top">
+                        <span class="history-category">
+                            ${escapeHtml(item.category)}
+                        </span>
+                        <span class="history-rating">
+                            ${"★".repeat(Math.max(0, Math.min(5, Number(item.rating) || 0)))}
+                            ${"☆".repeat(5 - Math.max(0, Math.min(5, Number(item.rating) || 0)))}
+                        </span>
+                    </div>
+
+                    <p class="history-comment">
+                        ${escapeHtml(item.comments)}
+                    </p>
+
+                    <p class="history-date">
+                        ${escapeHtml(item.submittedAt || "")}
+                    </p>
+                </div>
+            `).join("");
+
+        } catch (error) {
+            historyContainer.innerHTML =
+                '<p class="empty">Unable to load feedback history. Please refresh the page.</p>';
+        }
+    }
+
+    async function initializePage() {
+        try {
+            await initializeCsrf();
+            await loadFeedbackHistory();
+        } catch (error) {
+            historyContainer.innerHTML =
+                '<p class="empty">Unable to initialize the page. Please refresh and sign in again.</p>';
+        }
+    }
+
+    initializePage();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Operational Expense Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+:root{--purple:#6639d8;--ink:#26223c;--muted:#89869e;--bg:#f5f3fc}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(165deg,#25154f,#43217f 65%,#6d36bc);color:white;padding:24px 17px;overflow-y:auto;z-index:5}
+.brand{font-size:22px;font-weight:800;letter-spacing:2px;margin:8px 10px 5px}
+.brand small{display:block;font-size:9px;letter-spacing:2px;color:#c9b6ff;margin-top:7px}
+.navtitle{font-size:10px;color:#bba8e9;margin:28px 12px 10px;letter-spacing:1.5px}
+.nav a{display:block;color:#ded5f6;text-decoration:none;padding:12px;border-radius:10px;font-size:12px;margin:4px 0}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#8859ed,#b14edb);color:white}
+.main{margin-left:245px;padding:28px 30px 50px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:15px}
+.crumb{font-size:12px;color:var(--muted)}
+.profile{background:white;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 5px 20px #34215b0d}
+.hero{background:linear-gradient(115deg,#5530bd,#8950df 55%,#e16cb4);border-radius:23px;padding:30px;color:white;position:relative;overflow:hidden;box-shadow:0 15px 35px #7443c333}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:45px solid #ffffff18;border-radius:50%;right:30px;top:-100px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#e9dfff}
+.hero h1{font-size:27px;margin:12px 0 8px}
+.hero p{font-size:12px;color:#eee3ff;max-width:600px;line-height:1.7}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:11px}
+.whitebtn{background:white;color:#6336c7}
+.ghostbtn{background:#ffffff22;color:white;border:1px solid #ffffff55}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 15px;gap:12px}
+.section-head h2{font-size:16px;margin:0}
+.section-head span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.kpi{background:white;padding:19px;border-radius:17px;box-shadow:0 5px 22px #33205b0b;border:1px solid #eeeaf8;min-width:0}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-label{font-size:10px;color:var(--muted);font-weight:700}
+.kpi-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px}
+.kpi h2{font-size:23px;margin:15px 0 5px;overflow-wrap:anywhere}
+.kpi small{font-size:10px;color:var(--muted)}
+.c1{background:#eee7ff;color:#713ce0}.c2{background:#fff0df;color:#e38a27}.c3{background:#e1f8f3;color:#16a68b}.c4{background:#ffe7f1;color:#dc5593}
+.panel{background:white;border:1px solid #eeeaf8;border-radius:18px;padding:20px;box-shadow:0 5px 22px #33205b0b;min-width:0}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.panel h3{font-size:13px;margin:0 0 5px}
+.sub{font-size:10px;color:var(--muted);margin-bottom:17px}
+.chartbox{height:245px;position:relative}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:10px;font-weight:700;color:#777188;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #e7e1f2;background:#faf9fe;border-radius:9px;padding:11px;font:12px Inter;outline:none;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#9060e7;box-shadow:0 0 0 3px #9060e71a}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
+.primary{background:linear-gradient(100deg,#6438d0,#a04cdb);color:white}
+.secondary{background:#f0ecfa;color:#6035bc}
+.danger{background:#fff0f2;color:#d14b67}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{text-align:left;background:#f8f6fc;color:#8c869f;font-size:9px;letter-spacing:.6px;padding:13px}
+td{padding:13px;border-bottom:1px solid #f0edf6;font-size:10px}
+.tag{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700;background:#eee8ff;color:#7244cc}
+.actions{display:flex;gap:5px}
+.actions button{padding:7px 9px}
+.insight{background:linear-gradient(120deg,#eee8ff,#fff0f7);border:1px solid #e8dcff;border-radius:14px;padding:15px;font-size:11px;line-height:1.7;margin-top:15px;color:#55417d}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.toolbar input,.toolbar select{border:1px solid #e7e1f2;background:white;padding:10px;border-radius:9px;font:11px Inter}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+#message{font-size:11px;margin-top:12px;font-weight:600}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{position:relative;width:100%;height:auto;padding:14px}.nav{display:flex;overflow-x:auto}.navtitle{display:none}.nav a{white-space:nowrap}.main{margin:0;padding:18px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:22px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:13px}.kpi h2{font-size:18px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:22px}.main{padding:12px}}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+<div class="brand">LOGIWISE<small>INTELLIGENT LOGISTICS ANALYTICS</small></div>
+<div class="navtitle">WORKSPACE</div>
+<nav class="nav">
+<a href="/">◈ Overview Dashboard</a>
+<a href="/pages/shipments.html">▣ Shipment Management</a>
+<a href="/pages/expenses.html">◉ Expense Management</a>
+<a href="/pages/fuel.html">⛽ Fuel Analysis</a>
+<a href="/pages/routes.html">⌁ Route Analysis</a>
+<a href="/pages/vehicles.html">▤ Vehicle Analysis</a>
+<a href="/pages/drivers.html">♙ Driver Analysis</a>
+<a class="active" href="/pages/operational-expenses.html">◈ Toll & Operations</a>
+<a href="/pages/leakage.html">⌁ Cost Leakage</a>
+<a href="/pages/delivery.html">◷ Delivery Performance</a>
+<a href="/pages/profitability.html">◉ Profitability</a>
+<a href="/pages/trends.html">▥ Trends</a>
+<a href="/pages/reports.html">▤ Reports Centre</a>
+<a href="/pages/settings.html">⚙ Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<div class="crumb">LOGIWISE / COST INTELLIGENCE / OPERATIONAL EXPENSES</div>
+<div class="profile">✦ Operations Control Centre</div>
+</div>
+
+<section class="hero">
+<div class="eyebrow">OPERATIONAL COST INTELLIGENCE · MODULE 07</div>
+<h1>Toll & Operational Expense Analysis</h1>
+<p>Track every operational rupee beyond fuel. Monitor tolls, parking, permits, loading and unloading, and warehouse handling to uncover where logistics costs accumulate.</p>
+<div class="hero-actions">
+<button class="whitebtn" onclick="document.getElementById('entry').scrollIntoView({behavior:'smooth'})">＋ Record Expense</button>
+<button class="ghostbtn" onclick="exportCSV()">↓ Export CSV</button>
+</div>
+</section>
+
+<div class="section-head"><h2>Operational Cost Snapshot</h2><span>Calculated from saved records</span></div>
+<section class="grid">
+<div class="kpi"><div class="kpi-top"><span class="kpi-label">TOTAL OPERATIONS COST</span><span class="kpi-icon c1">₹</span></div><h2 id="totalCost">₹0</h2><small>All recorded operational expenses</small></div>
+<div class="kpi"><div class="kpi-top"><span class="kpi-label">TOTAL TRANSACTIONS</span><span class="kpi-icon c2">▤</span></div><h2 id="totalRecords">0</h2><small>Saved expense entries</small></div>
+<div class="kpi"><div class="kpi-top"><span class="kpi-label">AVERAGE EXPENSE</span><span class="kpi-icon c3">◉</span></div><h2 id="averageCost">₹0</h2><small>Average per transaction</small></div>
+<div class="kpi"><div class="kpi-top"><span class="kpi-label">HIGHEST CATEGORY</span><span class="kpi-icon c4">↗</span></div><h2 id="topCategory" style="font-size:17px">—</h2><small>Largest cumulative expense</small></div>
+</section>
+
+<div class="section-head"><h2>Cost Distribution Intelligence</h2><span>Live analysis</span></div>
+<section class="two">
+<div class="panel"><h3>Category-wise Expense</h3><div class="sub">Compare operational spending by category</div><div class="chartbox"><canvas id="categoryChart"></canvas></div></div>
+<div class="panel"><h3>Expense Composition</h3><div class="sub">Share of total operational expenditure</div><div class="chartbox"><canvas id="shareChart"></canvas></div></div>
+</section>
+
+<div class="section-head" id="entry"><h2>＋ Add Operational Expense</h2><span>Enter a new transaction</span></div>
+<section class="panel">
+<form id="expenseForm">
+<input type="hidden" id="recordId">
+<div class="formgrid">
+<div class="field"><label>EXPENSE CATEGORY *</label>
+<select id="expenseCategory" required>
+<option value="">Select category</option>
+<option>Toll</option><option>Parking</option><option>Loading</option><option>Unloading</option><option>Permit</option><option>Warehouse</option><option>Handling</option><option>Other</option>
+</select></div>
+<div class="field"><label>EXPENSE NAME *</label><input id="expenseName" required placeholder="e.g. Highway toll charge"></div>
+<div class="field"><label>AMOUNT (₹) *</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount"></div>
+<div class="field"><label>SHIPMENT CODE</label><input id="shipmentCode" list="shipmentOptions" placeholder="e.g. LOGI-1001"><datalist id="shipmentOptions"></datalist></div>
+<div class="field"><label>VEHICLE NUMBER</label><input id="vehicleNumber" placeholder="e.g. TN30AB1234"></div>
+<div class="field"><label>EXPENSE DATE *</label><input id="expenseDate" type="date" required></div>
+<div class="field"><label>LOCATION / TOLL PLAZA</label><input id="location" placeholder="e.g. Salem toll plaza"></div>
+<div class="field"><label>PAYMENT METHOD</label><select id="paymentMethod"><option value="">Select method</option><option>Cash</option><option>UPI</option><option>FASTag</option><option>Card</option><option>Net Banking</option></select></div>
+<div class="field"><label>REFERENCE NUMBER</label><input id="referenceNumber" placeholder="Transaction reference"></div>
+<div class="field full"><label>DESCRIPTION</label><input id="description" placeholder="Add expense details or business purpose"></div>
+</div>
+<div class="form-actions"><button class="primary" type="submit" id="saveBtn">Save Expense</button><button class="secondary" type="button" onclick="resetForm()">Clear Form</button></div>
+<div id="message"></div>
+</form>
+</section>
+
+<div class="section-head"><h2>Operational Expense Ledger</h2><div class="toolbar"><input id="search" placeholder="Search records..."><select id="categoryFilter"><option value="">All categories</option><option>Toll</option><option>Parking</option><option>Loading</option><option>Unloading</option><option>Permit</option><option>Warehouse</option><option>Handling</option><option>Other</option></select></div></div>
+<section class="panel">
+<div class="tablewrap"><table>
+<thead>
+<tr><th>DATE</th><th>CATEGORY</th><th>EXPENSE</th><th>SHIPMENT</th><th>VEHICLE</th><th>LOCATION</th><th>DESCRIPTION</th><th>AMOUNT</th><th>ACTIONS</th></tr>
+</thead>
+<tbody id="expenseTable"><tr><td colspan="9" class="empty">Loading records...</td></tr></tbody>
+</table></div>
+<div class="insight" id="insight">✦ Operational intelligence will appear here after expenses are recorded.</div>
+</section>
+</main>
+
+<script>
+const API='/api/v1/operational-expenses';
+const CSRF_API='/api/auth/csrf';
+
+let records=[];
+let categoryChart=null,shareChart=null;
+let csrfData=null;
+
+const $=id=>document.getElementById(id);
+const money=value=>'₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function getCsrfHeaders(){
+ const response=await fetch(CSRF_API,{
+  method:'GET',
+  credentials:'same-origin',
+  cache:'no-store'
+ });
+
+ if(!response.ok){
+  throw new Error('Unable to obtain security token. Please log in again and refresh the page.');
+ }
+
+ csrfData=await response.json();
+
+ if(!csrfData.token||!csrfData.headerName){
+  throw new Error('Security token is missing. Refresh the page and try again.');
+ }
+
+ return {
+  'Content-Type':'application/json',
+  [csrfData.headerName]:csrfData.token
+ };
+}
+
+async function readError(response){
+ const text=await response.text();
+
+ try{
+  const data=JSON.parse(text);
+  return data.message||data.error||text||'Request failed';
+ }catch(e){
+  return text||'Request failed with status '+response.status;
+ }
+}
+
+async function loadRecords(){
+ try{
+  const response=await fetch(API,{credentials:'same-origin'});
+
+  if(!response.ok)throw new Error(await readError(response));
+
+  records=await response.json();
+
+  if(!Array.isArray(records))records=[];
+
+  render();
+ }catch(error){
+  $('expenseTable').innerHTML='<tr><td colspan="9" class="empty">Could not load records. Check that Spring Boot is running and you are logged in.</td></tr>';
+  $('message').style.color='#d14b67';
+  $('message').textContent='API error: '+error.message;
+ }
+}
+
+async function loadShipments(){
+ try{
+  const response=await fetch('/api/v1/shipments',{credentials:'same-origin'});
+
+  if(!response.ok)return;
+
+  const shipments=await response.json();
+
+  $('shipmentOptions').innerHTML=shipments.map(s=>`<option value="${safe(s.shipmentCode)}">`).join('');
+ }catch(e){}
+}
+
+function render(){
+ const total=records.reduce((sum,r)=>sum+Number(r.amount||0),0);
+ const average=records.length?total/records.length:0;
+ const categories={};
+
+ records.forEach(r=>{
+  const category=r.expenseCategory||'Other';
+  categories[category]=(categories[category]||0)+Number(r.amount||0);
+ });
+
+ const top=Object.entries(categories).sort((a,b)=>b[1]-a[1])[0];
+
+ $('totalCost').textContent=money(total);
+ $('totalRecords').textContent=records.length;
+ $('averageCost').textContent=money(average);
+ $('topCategory').textContent=top?top[0]:'—';
+
+ const labels=Object.keys(categories);
+ const values=Object.values(categories);
+
+ if(categoryChart)categoryChart.destroy();
+ if(shareChart)shareChart.destroy();
+
+ categoryChart=new Chart($('categoryChart'),{
+  type:'bar',
+  data:{labels,datasets:[{label:'Expense (₹)',data:values,backgroundColor:['#8051e7','#ef83b5','#ffb15c','#43cbb1','#6699ed','#bd83df','#e9a3a3','#a5a0ba'],borderRadius:7}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')},grid:{color:'#f1eef7'}},x:{grid:{display:false}}}}
+ });
+
+ shareChart=new Chart($('shareChart'),{
+  type:'doughnut',
+  data:{labels,datasets:[{data:values,backgroundColor:['#8051e7','#ef83b5','#ffb15c','#43cbb1','#6699ed','#bd83df','#e9a3a3','#a5a0ba'],borderWidth:3,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'67%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}}
+ });
+
+ const search=$('search').value.toLowerCase();
+ const category=$('categoryFilter').value.toLowerCase();
+
+ const filtered=records.filter(r=>
+  (!category||String(r.expenseCategory||'').toLowerCase()===category)&&
+  JSON.stringify(r).toLowerCase().includes(search)
+ );
+
+ $('expenseTable').innerHTML=filtered.length?filtered.map(r=>`
+ <tr>
+ <td>${safe(r.expenseDate)}</td>
+ <td><span class="tag">${safe(r.expenseCategory)}</span></td>
+ <td><b>${safe(r.expenseName)}</b></td>
+ <td>${safe(r.shipmentCode||'—')}</td>
+ <td>${safe(r.vehicleNumber||'—')}</td>
+ <td>${safe(r.location||'—')}</td>
+ <td>${safe(r.description||'—')}</td>
+ <td><b>${money(r.amount)}</b></td>
+ <td><div class="actions"><button class="secondary" onclick="editRecord(${r.id})">Edit</button><button class="danger" onclick="deleteRecord(${r.id})">Delete</button></div></td>
+ </tr>`).join(''):'<tr><td colspan="9" class="empty">No matching expenses found.</td></tr>';
+
+ $('insight').textContent=top?
+ `✦ Intelligence insight: ${top[0]} is currently your largest operational expense category, accounting for ${total?((top[1]/total)*100).toFixed(1):0}% of recorded operational costs. Review these transactions for potential savings.`:
+ '✦ No operational expenses recorded yet. Add toll, parking, permit or handling costs to unlock category analysis.';
+}
+
+$('expenseForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+
+ const id=$('recordId').value;
+
+ const payload={
+  expenseCategory:$('expenseCategory').value,
+  expenseName:$('expenseName').value.trim(),
+  amount:Number($('amount').value),
+  shipmentCode:$('shipmentCode').value.trim()||null,
+  vehicleNumber:$('vehicleNumber').value.trim()||null,
+  expenseDate:$('expenseDate').value,
+  location:$('location').value.trim()||null,
+  paymentMethod:$('paymentMethod').value||null,
+  referenceNumber:$('referenceNumber').value.trim()||null,
+  description:$('description').value.trim()||null
+ };
+
+ try{
+  $('saveBtn').disabled=true;
+  $('saveBtn').textContent='Saving...';
+
+  const headers=await getCsrfHeaders();
+
+  const response=await fetch(id?`${API}/${id}`:API,{
+   method:id?'PUT':'POST',
+   credentials:'same-origin',
+   headers:headers,
+   body:JSON.stringify(payload)
+  });
+
+  if(!response.ok)throw new Error(await readError(response));
+
+  $('message').style.color='#159875';
+  $('message').textContent=id?'Expense updated successfully!':'Expense saved successfully!';
+
+  resetForm();
+  await loadRecords();
+
+ }catch(error){
+  $('message').style.color='#d14b67';
+  $('message').textContent='Could not save: '+error.message;
+ }finally{
+  $('saveBtn').disabled=false;
+  $('saveBtn').textContent=$('recordId').value?'Update Expense':'Save Expense';
+ }
+});
+
+function editRecord(id){
+ const r=records.find(x=>x.id===id);
+ if(!r)return;
+
+ $('recordId').value=r.id;
+ $('expenseCategory').value=r.expenseCategory||'';
+ $('expenseName').value=r.expenseName||'';
+ $('amount').value=r.amount||'';
+ $('shipmentCode').value=r.shipmentCode||'';
+ $('vehicleNumber').value=r.vehicleNumber||'';
+ $('expenseDate').value=r.expenseDate||'';
+ $('location').value=r.location||'';
+ $('paymentMethod').value=r.paymentMethod||'';
+ $('referenceNumber').value=r.referenceNumber||'';
+ $('description').value=r.description||'';
+
+ $('saveBtn').textContent='Update Expense';
+ $('entry').scrollIntoView({behavior:'smooth'});
+}
+
+async function deleteRecord(id){
+ if(!confirm('Delete this operational expense record?'))return;
+
+ try{
+  const headers=await getCsrfHeaders();
+
+  const response=await fetch(`${API}/${id}`,{
+   method:'DELETE',
+   credentials:'same-origin',
+   headers:headers
+  });
+
+  if(!response.ok)throw new Error(await readError(response));
+
+  alert('Expense deleted successfully!');
+  await loadRecords();
+
+ }catch(error){
+  alert('Delete failed: '+error.message);
+ }
+}
+
+function resetForm(){
+ $('expenseForm').reset();
+ $('recordId').value='';
+ $('saveBtn').textContent='Save Expense';
+ $('expenseDate').value=new Date().toISOString().slice(0,10);
+}
+
+function exportCSV(){
+ const columns=['expenseDate','expenseCategory','expenseName','shipmentCode','vehicleNumber','location','description','amount','paymentMethod','referenceNumber'];
+
+ const csv=[
+  columns.join(','),
+  ...records.map(r=>columns.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))
+ ].join('\n');
+
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='LOGIWISE_Operational_Expenses.csv';
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+$('search').addEventListener('input',render);
+$('categoryFilter').addEventListener('change',render);
+
+resetForm();
+loadShipments();
+loadRecords();
+</script>
+</body>
+</html>

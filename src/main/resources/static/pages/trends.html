@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Comparative & Trend Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f5f3ff;color:#292344}
+.sidebar{position:fixed;left:0;top:0;width:245px;height:100vh;overflow-y:auto;background:linear-gradient(180deg,#24104f,#49218a,#30105d);padding:25px 16px;color:white}
+.brand{font-size:25px;font-weight:900;margin:0 0 5px}
+.brand span{color:#ff9ed6}
+.tag{font-size:11px;color:#d8c6f5;margin-bottom:30px}
+.nav-title{font-size:10px;letter-spacing:2px;color:#bda8e2;margin:22px 10px 10px}
+.sidebar a{display:block;text-decoration:none;color:#e8ddfa;padding:12px;border-radius:10px;font-size:13px;margin:4px 0}
+.sidebar a:hover,.sidebar a.active{background:linear-gradient(90deg,#a855f7,#ec4899);color:white}
+.main{margin-left:245px;padding:30px;max-width:1600px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.eyebrow{color:#9145ce;font-weight:800;font-size:11px;letter-spacing:2px}
+h1{font-size:30px;margin:7px 0;color:#302052}
+.sub{color:#817694;font-size:13px}
+.live{background:#dcfce7;color:#15803d;padding:9px 14px;border-radius:20px;font-size:12px;font-weight:800}
+.hero{margin-top:24px;padding:28px;border-radius:22px;background:linear-gradient(115deg,#5423a5,#a43ac7,#ed5caa);color:white;box-shadow:0 15px 35px #8b5cf633}
+.hero h2{font-size:23px;margin:0 0 9px}
+.hero p{margin:0;color:#f7eaff;font-size:13px;line-height:1.7}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0}
+select,button{border:1px solid #e7dcf7;border-radius:10px;padding:11px 14px;background:white;color:#49346a;font-weight:700}
+button{border:0;background:linear-gradient(100deg,#793de0,#df4ca8);color:white;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}
+.kpi{padding:20px;border-radius:17px;background:white;box-shadow:0 5px 20px #3c1c6810;border:1px solid #eee7fa}
+.kpi small{color:#897d9c;font-size:12px}
+.kpi strong{display:block;font-size:25px;margin:12px 0 5px;color:#352052}
+.kpi em{font-style:normal;font-size:11px;color:#9a8eaa}
+.c1{border-top:4px solid #9b5de5}
+.c2{border-top:4px solid #19b8b1}
+.c3{border-top:4px solid #f28b58}
+.c4{border-top:4px solid #e65ba9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.panel{background:white;border:1px solid #eee7fa;border-radius:18px;padding:21px;box-shadow:0 5px 20px #3c1c680b;min-width:0}
+.panel h3{font-size:15px;margin:0 0 5px;color:#382653}
+.hint{font-size:11px;color:#9a8eaa;margin-bottom:17px}
+.chart{height:275px;position:relative}
+.full{grid-column:1/-1}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.insight{padding:17px;border-radius:14px;background:linear-gradient(135deg,#f0e7ff,#fff0f8)}
+.insight b{display:block;font-size:13px;margin-bottom:7px;color:#60339b}
+.insight p{font-size:12px;color:#756785;line-height:1.6;margin:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#8a7a9e;background:#faf7ff;padding:13px}
+td{padding:13px;border-bottom:1px solid #f0ebf6}
+.note{margin-top:18px;padding:14px;border-radius:12px;background:#fff7e9;color:#94611d;font-size:12px;line-height:1.6}
+.error{color:#be123c;background:#fff1f2;padding:12px;border-radius:10px;margin:12px 0;display:none;font-size:12px}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){
+.sidebar{position:relative;width:100%;height:auto}
+.main{margin-left:0;padding:18px}
+.grid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.insights{grid-template-columns:1fr}
+.kpis{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="brand">LOGI<span>WISE</span></div>
+<div class="tag">INTELLIGENT LOGISTICS ANALYTICS</div>
+<div class="nav-title">WORKSPACE</div>
+<a href="/">◈ Overview Dashboard</a>
+<a href="/pages/shipments.html">▣ Shipment Management</a>
+<a href="/pages/expenses.html">▤ Expense Management</a>
+<a href="/pages/fuel.html">⛽ Fuel Cost Analysis</a>
+<a href="/pages/routes.html">⌁ Route Cost Analysis</a>
+<a href="/pages/vehicles.html">▰ Vehicle Cost Analysis</a>
+<a href="/pages/drivers.html">♙ Driver Cost Analysis</a>
+<a href="/pages/operational-expenses.html">◇ Toll & Operational Expenses</a>
+<a href="/pages/leakage.html">⚠ Cost Leakage Detection</a>
+<a href="/pages/delivery.html">◷ Delivery Performance</a>
+<a href="/pages/profitability.html">₹ Profitability & Savings</a>
+<a class="active" href="/pages/trends.html">▥ Comparative & Trends</a>
+<a href="/pages/reports.html">▧ Reports Centre</a>
+<a href="/pages/settings.html">⚙ Settings</a>
+</aside>
+
+<main class="main">
+
+<div class="top">
+<div>
+<div class="eyebrow">BUSINESS INTELLIGENCE / ANALYTICS</div>
+<h1>Comparative & Trend Analysis</h1>
+<div class="sub">Understand cost behaviour. Discover patterns. Make smarter logistics decisions.</div>
+</div>
+<div class="live">● LIVE DATABASE ANALYSIS</div>
+</div>
+
+<section class="hero">
+<h2>See the bigger picture behind every logistics cost.</h2>
+<p>Compare shipments, routes, fuel transactions, fleet expenses and profitability using data stored in your LOGIWISE database. Explore performance patterns and identify opportunities for cost optimisation.</p>
+</section>
+
+<div class="filters">
+<select id="period">
+<option value="all">All available records</option>
+<option value="30">Last 30 days</option>
+<option value="90">Last 90 days</option>
+<option value="365">Last 12 months</option>
+</select>
+<button onclick="loadAnalytics()">↻ Refresh analysis</button>
+<span class="sub" id="updated">Waiting for database...</span>
+</div>
+
+<div class="error" id="errorBox"></div>
+
+<section class="kpis">
+<div class="kpi c1">
+<small>Total Shipment Cost</small>
+<strong id="shipCost">₹0</strong>
+<em>Actual recorded shipment costs</em>
+</div>
+<div class="kpi c2">
+<small>Total Fuel Investment</small>
+<strong id="fuelCost">₹0</strong>
+<em>Recorded fuel transactions</em>
+</div>
+<div class="kpi c3">
+<small>Route Cost per KM</small>
+<strong id="routeKm">₹0</strong>
+<em>Average recorded route cost</em>
+</div>
+<div class="kpi c4">
+<small>Overall Net Profit</small>
+<strong id="profit">₹0</strong>
+<em>Recorded revenue minus total cost</em>
+</div>
+</section>
+
+<section class="grid">
+
+<div class="panel">
+<h3>Shipment Cost Comparison</h3>
+<div class="hint">Estimated cost versus actual cost by shipment</div>
+<div class="chart"><canvas id="shipmentChart"></canvas></div>
+</div>
+
+<div class="panel">
+<h3>Fuel Spending by Fuel Type</h3>
+<div class="hint">Distribution of recorded fuel expenditure</div>
+<div class="chart"><canvas id="fuelChart"></canvas></div>
+</div>
+
+<div class="panel">
+<h3>Route Cost Comparison</h3>
+<div class="hint">Compare actual cost across registered routes</div>
+<div class="chart"><canvas id="routeChart"></canvas></div>
+</div>
+
+<div class="panel">
+<h3>Profitability Comparison</h3>
+<div class="hint">Revenue, total cost and profit by customer</div>
+<div class="chart"><canvas id="profitChart"></canvas></div>
+</div>
+
+<div class="panel full">
+<h3>Fleet Operating Cost Comparison</h3>
+<div class="hint">Maintenance and insurance expenses by vehicle</div>
+<div class="chart"><canvas id="vehicleChart"></canvas></div>
+</div>
+
+<div class="panel full">
+<h3>Shipment Performance Comparison</h3>
+<div class="hint">Shipment-level estimate variance and cost efficiency</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Shipment</th>
+<th>Origin → Destination</th>
+<th>Estimated</th>
+<th>Actual</th>
+<th>Difference</th>
+<th>Variance</th>
+</tr>
+</thead>
+<tbody id="comparisonTable">
+<tr><td colspan="6">Loading records...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</section>
+
+<section class="insights">
+<div class="insight">
+<b>◈ Cost intelligence</b>
+<p id="insight1">Loading shipment cost insights...</p>
+</div>
+<div class="insight">
+<b>⛽ Fuel intelligence</b>
+<p id="insight2">Loading fuel spending insights...</p>
+</div>
+<div class="insight">
+<b>₹ Profit intelligence</b>
+<p id="insight3">Loading profitability insights...</p>
+</div>
+</section>
+
+<div class="note">
+Important: Charts are calculated from records currently stored in your LOGIWISE database. Missing values are not treated as confirmed zero-cost transactions. These are descriptive analytics, not machine-learning forecasts.
+</div>
+
+</main>
+
+<script>
+let charts = {};
+
+const money = n =>
+    '₹' + Number(n || 0).toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+    });
+
+const number = n => {
+    const value = Number(n);
+    return Number.isFinite(value) ? value : 0;
+};
+
+async function get(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(url + ' returned HTTP ' + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+        throw new Error(url + ' did not return a list.');
+    }
+
+    return data.filter(x => x && typeof x === 'object');
+}
+
+function draw(id, type, labels, datasets, options = {}) {
+    const canvas = document.getElementById(id);
+
+    if (charts[id]) {
+        charts[id].destroy();
+    }
+
+    charts[id] = new Chart(canvas, {
+        type: type,
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: type === 'doughnut'
+                ? {}
+                : {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+            ...options
+        }
+    });
+}
+
+function filterDate(records, dateField) {
+    const days = document.getElementById('period').value;
+
+    if (days === 'all') {
+        return records;
+    }
+
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - Number(days));
+
+    return records.filter(x => {
+        if (!x || !x[dateField]) return false;
+
+        const date = new Date(x[dateField]);
+
+        return !isNaN(date.getTime()) && date >= cutoff;
+    });
+}
+
+function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[c]);
+}
+
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+async function loadAnalytics() {
+    const errorBox = document.getElementById('errorBox');
+
+    errorBox.style.display = 'none';
+    setText('updated', 'Loading database records...');
+
+    try {
+        const [
+            shipments,
+            fuels,
+            routes,
+            revenues,
+            vehicles
+        ] = await Promise.all([
+            get('/api/v1/shipments'),
+            get('/api/v1/fuel-records'),
+            get('/api/v1/routes'),
+            get('/api/v1/revenues'),
+            get('/api/v1/vehicles')
+        ]);
+
+        // Remove null or invalid records before using their fields.
+        const s = filterDate(shipments, 'createdAt');
+        const f = filterDate(fuels, 'fuelDate');
+        const r = filterDate(routes, 'createdAt');
+        const rev = filterDate(revenues, 'revenueDate');
+        const v = vehicles;
+
+        // KPI calculations.
+        const shipmentTotal = s.reduce(
+            (a, x) => a + number(x.actualCost), 0
+        );
+
+        const fuelTotal = f.reduce(
+            (a, x) => a + number(x.totalCost), 0
+        );
+
+        const routeDistance = r.reduce(
+            (a, x) => a + number(x.distanceKm), 0
+        );
+
+        const routeTotal = r.reduce(
+            (a, x) => a + number(x.actualCost), 0
+        );
+
+        const profitTotal = rev.reduce(
+            (a, x) => a + number(x.profit), 0
+        );
+
+        setText('shipCost', money(shipmentTotal));
+        setText('fuelCost', money(fuelTotal));
+        setText('routeKm', money(
+            routeDistance ? routeTotal / routeDistance : 0
+        ));
+        setText('profit', money(profitTotal));
+
+        // Shipment cost comparison.
+        draw(
+            'shipmentChart',
+            'bar',
+            s.map(x => x.shipmentCode || 'Unknown'),
+            [
+                {
+                    label: 'Estimated Cost',
+                    data: s.map(x => number(x.estimatedCost)),
+                    backgroundColor: '#a78bfa'
+                },
+                {
+                    label: 'Actual Cost',
+                    data: s.map(x => number(x.actualCost)),
+                    backgroundColor: '#ec4899'
+                }
+            ]
+        );
+
+        // Fuel spending by type.
+        const fuelGroups = {};
+
+        f.forEach(x => {
+            const type = x.fuelType || 'Unspecified';
+
+            fuelGroups[type] =
+                (fuelGroups[type] || 0) + number(x.totalCost);
+        });
+
+        draw(
+            'fuelChart',
+            'doughnut',
+            Object.keys(fuelGroups),
+            [{
+                label: 'Fuel spending',
+                data: Object.values(fuelGroups),
+                backgroundColor: [
+                    '#8b5cf6',
+                    '#14b8a6',
+                    '#fb923c',
+                    '#ec4899',
+                    '#60a5fa'
+                ]
+            }]
+        );
+
+        // Route cost comparison.
+        draw(
+            'routeChart',
+            'bar',
+            r.map(x => x.routeName || 'Unknown Route'),
+            [{
+                label: 'Actual route cost',
+                data: r.map(x => number(x.actualCost)),
+                backgroundColor: '#14b8a6'
+            }],
+            {
+                indexAxis: 'y'
+            }
+        );
+
+        // Profitability comparison.
+        draw(
+            'profitChart',
+            'bar',
+            rev.map(x => x.customerName || 'Unknown Customer'),
+            [
+                {
+                    label: 'Revenue',
+                    data: rev.map(x => number(x.revenueAmount)),
+                    backgroundColor: '#8b5cf6'
+                },
+                {
+                    label: 'Total Cost',
+                    data: rev.map(x => number(x.totalCost)),
+                    backgroundColor: '#fb923c'
+                },
+                {
+                    label: 'Profit',
+                    data: rev.map(x => number(x.profit)),
+                    backgroundColor: '#14b8a6'
+                }
+            ]
+        );
+
+        // Vehicle operating costs.
+        draw(
+            'vehicleChart',
+            'bar',
+            v.map(x => x.vehicleNumber || 'Unknown Vehicle'),
+            [
+                {
+                    label: 'Maintenance',
+                    data: v.map(x => number(x.maintenanceCost)),
+                    backgroundColor: '#ec4899'
+                },
+                {
+                    label: 'Insurance',
+                    data: v.map(x => number(x.insuranceCost)),
+                    backgroundColor: '#60a5fa'
+                }
+            ]
+        );
+
+        // Shipment comparison table.
+        const table = document.getElementById('comparisonTable');
+
+        if (s.length) {
+            table.innerHTML = s.map(x => {
+                const actual = number(x.actualCost);
+                const estimated = number(x.estimatedCost);
+                const diff = actual - estimated;
+
+                const variance = estimated
+                    ? (diff / estimated) * 100
+                    : 0;
+
+                return `
+                    <tr>
+                        <td>${safe(x.shipmentCode)}</td>
+                        <td>${safe(x.origin)} → ${safe(x.destination)}</td>
+                        <td>${money(estimated)}</td>
+                        <td>${money(actual)}</td>
+                        <td>${money(diff)}</td>
+                        <td>${variance.toFixed(1)}%</td>
+                    </tr>
+                `;
+            }).join('');
+        } else {
+            table.innerHTML =
+                '<tr><td colspan="6">No shipment records for this period.</td></tr>';
+        }
+
+        // Find shipment with the largest cost difference safely.
+        const worst = s.length
+            ? s.reduce((a, b) => {
+                const aDiff = number(a.actualCost) - number(a.estimatedCost);
+                const bDiff = number(b.actualCost) - number(b.estimatedCost);
+
+                return bDiff > aDiff ? b : a;
+            })
+            : null;
+
+        setText(
+            'insight1',
+            worst
+                ? `${worst.shipmentCode || 'Shipment'} has the largest recorded cost difference: ${money(number(worst.actualCost) - number(worst.estimatedCost))}.`
+                : 'No shipment records available for comparison.'
+        );
+
+        // Highest fuel spending category.
+        const highestFuel = Object.entries(fuelGroups)
+            .sort((a, b) => b[1] - a[1])[0];
+
+        setText(
+            'insight2',
+            highestFuel
+                ? `${highestFuel[0]} represents the largest recorded fuel spending category at ${money(highestFuel[1])}.`
+                : 'No fuel records available for this period.'
+        );
+
+        // Highest profit customer.
+        const best = rev.length
+            ? rev.reduce((a, b) =>
+                number(b.profit) > number(a.profit) ? b : a
+            )
+            : null;
+
+        setText(
+            'insight3',
+            best
+                ? `${best.customerName || 'Customer'} has the highest recorded profit at ${money(best.profit)}.`
+                : 'Add revenue records to unlock profitability comparisons.'
+        );
+
+        setText(
+            'updated',
+            'Updated: ' + new Date().toLocaleTimeString()
+        );
+
+    } catch (error) {
+        console.error('LOGIWISE analytics error:', error);
+
+        errorBox.textContent =
+            'Could not load analytics: ' + error.message;
+
+        errorBox.style.display = 'block';
+
+        setText('updated', 'Analytics could not be refreshed.');
+    }
+}
+
+document.getElementById('period')
+    .addEventListener('change', loadAnalytics);
+
+loadAnalytics();
+</script>
+
+</body>
+</html>

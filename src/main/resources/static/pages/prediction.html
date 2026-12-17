@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shipment Cost Predictor | LOGIWISE</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f5f3fc;
+            color: #202640;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #21164c, #49318b);
+            color: white;
+            padding: 24px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand h2 {
+            font-size: 23px;
+            letter-spacing: 1px;
+        }
+
+        .brand p {
+            font-size: 11px;
+            color: #c9c0ee;
+            margin-top: 4px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #ffffff55;
+            padding: 10px 17px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 28px;
+        }
+
+        .intro span {
+            color: #8055ed;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+        }
+
+        .intro h1 {
+            margin: 12px 0;
+            font-size: clamp(27px, 4vw, 36px);
+        }
+
+        .intro p {
+            color: #777e96;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .predictor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #eceaf5;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(35, 25, 80, 0.06);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #9298aa;
+            font-size: 12px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dedbea;
+            border-radius: 11px;
+            outline: none;
+            font-size: 14px;
+            background: #fcfbff;
+        }
+
+        input:focus {
+            border-color: #8055ed;
+            box-shadow: 0 0 0 3px #8055ed18;
+        }
+
+        .input-help {
+            display: block;
+            color: #9298aa;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .predict-button {
+            width: 100%;
+            border: none;
+            border-radius: 11px;
+            padding: 15px;
+            background: linear-gradient(110deg, #8055ed, #536fe8);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .predict-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px #8055ed35;
+        }
+
+        .predict-button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, #21164c, #49318b);
+            color: white;
+            border-radius: 20px;
+            padding: 28px;
+            min-height: 300px;
+        }
+
+        .result-label {
+            color: #d0c4ff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .result-card h2 {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .result-amount {
+            font-size: clamp(30px, 5vw, 42px);
+            font-weight: 800;
+            margin: 15px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .result-details {
+            border-top: 1px solid #ffffff30;
+            margin-top: 23px;
+            padding-top: 17px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 13px 0;
+            font-size: 13px;
+        }
+
+        .result-row span {
+            color: #d0c4ff;
+        }
+
+        .result-message {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #d0c4ff;
+            line-height: 1.6;
+        }
+
+        .placeholder {
+            color: #d0c4ff;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            display: none;
+            background: #fff0f0;
+            border: 1px solid #ffd0d0;
+            color: #c03939;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            margin-bottom: 17px;
+        }
+
+        .method-note {
+            margin-top: 25px;
+            background: #eee9ff;
+            border: 1px solid #e2d9ff;
+            border-radius: 13px;
+            padding: 17px;
+            color: #5c4b8d;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            color: #969bb0;
+            padding: 30px 15px;
+            font-size: 11px;
+        }
+
+        @media(max-width: 750px) {
+            .predictor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin-top: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">
+        <h2>LOGIWISE</h2>
+        <p>INTELLIGENT LOGISTICS ANALYTICS</p>
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <span>INTELLIGENT PREDICTION ENGINE</span>
+        <h1>Shipment Cost Predictor</h1>
+        <p>
+            Estimate transportation costs using historical shipment
+            information stored in your LOGIWISE database.
+        </p>
+    </section>
+
+    <section class="predictor-grid">
+
+        <!-- INPUT FORM -->
+        <div class="card">
+
+            <h2>Shipment Information</h2>
+
+            <p class="card-description">
+                Enter the shipment distance and weight to calculate
+                an estimated transportation cost.
+            </p>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <form id="predictionForm">
+
+                <div class="form-group">
+                    <label for="distanceKm">
+                        Transportation Distance (KM)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="distanceKm"
+                        min="0.01"
+                        step="any"
+                        placeholder="Example: 500"
+                        required
+                    >
+
+                    <small class="input-help">
+                        Enter the total journey distance in kilometres.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="weightKg">
+                        Shipment Weight (KG)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="weightKg"
+                        min="0"
+                        step="any"
+                        placeholder="Example: 1200"
+                        required
+                    >
+
+                    <small class="input-help">
+                        Enter the total shipment weight in kilograms.
+                    </small>
+                </div>
+
+                <button
+                    type="submit"
+                    class="predict-button"
+                    id="predictButton"
+                >
+                    ✦ Calculate Predicted Cost
+                </button>
+
+            </form>
+
+            <div class="method-note">
+                <strong>How it works</strong><br>
+                LOGIWISE analyses available historical shipment costs,
+                distance and weight to calculate an estimated cost.
+            </div>
+
+        </div>
+
+        <!-- RESULT -->
+        <div class="result-card">
+
+            <span class="result-label">
+                LOGIWISE PREDICTION RESULT
+            </span>
+
+            <div id="resultContent">
+
+                <h2>Your estimated cost will appear here.</h2>
+
+                <p class="placeholder">
+                    Enter the shipment distance and weight, then click
+                    Calculate Predicted Cost to view the result.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 LOGIWISE — Intelligent Logistics Analytics
+</footer>
+
+<script>
+
+    const predictionForm =
+        document.getElementById("predictionForm");
+
+    const predictButton =
+        document.getElementById("predictButton");
+
+    const resultContent =
+        document.getElementById("resultContent");
+
+    const errorMessage =
+        document.getElementById("errorMessage");
+
+
+    predictionForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const distanceKm = Number(
+            document.getElementById("distanceKm").value
+        );
+
+        const weightKg = Number(
+            document.getElementById("weightKg").value
+        );
+
+        errorMessage.style.display = "none";
+
+        if (!Number.isFinite(distanceKm) ||
+            !Number.isFinite(weightKg) ||
+            distanceKm <= 0 ||
+            weightKg < 0) {
+
+            showError("Enter a positive distance and a valid non-negative weight.");
+            return;
+        }
+
+        predictButton.disabled = true;
+        predictButton.textContent = "Calculating...";
+
+        resultContent.innerHTML = `
+            <h2>Analysing shipment data...</h2>
+            <p class="placeholder">
+                Please wait while LOGIWISE calculates the estimated cost.
+            </p>
+        `;
+
+        try {
+
+            const url =
+                `/api/v1/predictions/shipment-cost?distanceKm=${encodeURIComponent(distanceKm)}&weightKg=${encodeURIComponent(weightKg)}`;
+
+            const response = await fetch(url);
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Prediction could not be calculated.");
+            }
+
+            const amount = Number(data.predictedCost);
+
+            if (!Number.isFinite(amount)) {
+                throw new Error("The server returned an invalid prediction.");
+            }
+
+            const formattedAmount = new Intl.NumberFormat(
+                "en-IN",
+                {
+                    style: "currency",
+                    currency: "INR",
+                    maximumFractionDigits: 2
+                }
+            ).format(amount);
+
+            resultContent.innerHTML = `
+                <h2>Estimated Transportation Cost</h2>
+
+                <div class="result-amount">
+                    ${formattedAmount}
+                </div>
+
+                <div class="result-details">
+
+                    <div class="result-row">
+                        <span>Distance</span>
+                        <strong>${Number(data.distanceKm).toLocaleString("en-IN")} KM</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Shipment Weight</span>
+                        <strong>${Number(data.weightKg).toLocaleString("en-IN")} KG</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Currency</span>
+                        <strong>${data.currency}</strong>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Method</span>
+                        <strong>Historical Average</strong>
+                    </div>
+
+                </div>
+
+                <p class="result-message">
+                    This is an estimated cost based on available
+                    historical shipment records. It is not a guaranteed quote.
+                </p>
+            `;
+
+        } catch (error) {
+
+            showError(error.message);
+
+            resultContent.innerHTML = `
+                <h2>Prediction unavailable</h2>
+                <p class="placeholder">
+                    Please check that the LOGIWISE backend is running
+                    and try again.
+                </p>
+            `;
+
+        } finally {
+
+            predictButton.disabled = false;
+            predictButton.textContent = "✦ Calculate Predicted Cost";
+
+        }
+
+    });
+
+
+    function showError(message) {
+
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+
+    }
+
+</script>
+
+</body>
+</html>
+5

@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGIWISE | Reports Centre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f2ff;color:#302344}
+.sidebar{position:fixed;left:0;top:0;width:245px;height:100vh;overflow-y:auto;padding:25px 16px;background:linear-gradient(180deg,#24104f,#51258c,#30105d);color:white}
+.brand{font-size:25px;font-weight:900;margin-bottom:5px}.brand span{color:#ff9bd5}
+.tag{font-size:10px;color:#d7c5f4;margin-bottom:30px}
+.nav-title{font-size:10px;letter-spacing:2px;color:#c0a9e4;margin:22px 10px 10px}
+.sidebar a{display:block;color:#e9dffa;text-decoration:none;padding:12px;border-radius:10px;font-size:13px;margin:4px 0}
+.sidebar a:hover,.sidebar a.active{background:linear-gradient(90deg,#a855f7,#ec4899);color:white}
+.main{margin-left:245px;padding:30px;max-width:1550px}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:#9145ce}
+h1{font-size:30px;margin:8px 0;color:#302052}
+.sub{font-size:13px;color:#887a9b;line-height:1.6}
+.hero{margin-top:23px;padding:28px;border-radius:22px;color:white;background:linear-gradient(110deg,#5224a1,#a43dc5,#ec5ca8);box-shadow:0 15px 35px #8b5cf633}
+.hero h2{margin:0 0 9px;font-size:23px}.hero p{margin:0;font-size:13px;color:#f7eaff;line-height:1.7}
+.status{display:inline-block;margin-top:16px;background:#ffffff25;border:1px solid #ffffff55;border-radius:20px;padding:8px 13px;font-size:11px}
+.section-title{font-size:18px;margin:28px 0 14px;color:#382653}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:white;border:1px solid #eee7fa;padding:18px;border-radius:16px;margin-top:22px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:160px;flex:1}
+label{font-size:11px;color:#82718f;font-weight:bold}
+input,select{padding:11px;border:1px solid #e5d9f3;border-radius:9px;background:#fff;color:#48365f;outline:none}
+button{padding:11px 15px;border:0;border-radius:9px;background:linear-gradient(100deg,#793de0,#df4ca8);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#eee7fa;color:#603d91}
+button.dark{background:#302052}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.kpi{padding:19px;background:white;border:1px solid #eee7fa;border-radius:16px;box-shadow:0 5px 18px #3c1c6809}
+.kpi small{color:#8a7b9c;font-size:11px}.kpi strong{display:block;font-size:23px;margin-top:12px;color:#382653}
+.kpi:nth-child(1){border-top:4px solid #9b5de5}.kpi:nth-child(2){border-top:4px solid #19b8b1}.kpi:nth-child(3){border-top:4px solid #f28b58}.kpi:nth-child(4){border-top:4px solid #e65ba9}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.report{background:white;border:1px solid #eee7fa;border-radius:17px;padding:21px;box-shadow:0 5px 18px #3c1c6809;display:flex;flex-direction:column;min-height:190px}
+.report-head{display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.report-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;font-size:21px;background:#f0e7ff}
+.report h3{font-size:15px;margin:0 0 5px;color:#382653}
+.report p{font-size:12px;line-height:1.6;color:#8b7d9b;margin:0 0 18px}
+.report-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+.report-actions button{font-size:11px}
+.table-panel{margin-top:22px;background:white;border:1px solid #eee7fa;border-radius:17px;padding:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#faf7ff;color:#82718f;text-align:left;padding:13px}
+td{padding:13px;border-bottom:1px solid #f0ebf6}
+.empty{text-align:center;color:#9a8eaa;padding:25px}
+.notice{padding:14px;background:#fff7e9;border-radius:12px;color:#94611d;font-size:12px;line-height:1.6;margin-top:20px}
+#message{font-size:12px;color:#7655a0;margin:12px 0}
+@media(max-width:950px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{position:relative;width:100%;height:auto}.main{margin-left:0;padding:17px}.report-grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="brand">LOGI<span>WISE</span></div>
+<div class="tag">INTELLIGENT LOGISTICS ANALYTICS</div>
+<div class="nav-title">WORKSPACE</div>
+<a href="/">◈ Overview Dashboard</a>
+<a href="/pages/shipments.html">▣ Shipment Management</a>
+<a href="/pages/expenses.html">▤ Expense Management</a>
+<a href="/pages/fuel.html">⛽ Fuel Cost Analysis</a>
+<a href="/pages/routes.html">⌁ Route Cost Analysis</a>
+<a href="/pages/vehicles.html">▰ Vehicle Cost Analysis</a>
+<a href="/pages/drivers.html">♙ Driver Cost Analysis</a>
+<a href="/pages/operational-expenses.html">◇ Toll & Operational Expenses</a>
+<a href="/pages/leakage.html">⚠ Cost Leakage Detection</a>
+<a href="/pages/delivery.html">◷ Delivery Performance</a>
+<a href="/pages/profitability.html">₹ Profitability & Savings</a>
+<a href="/pages/trends.html">▥ Comparative & Trends</a>
+<a class="active" href="/pages/reports.html">▧ Reports Centre</a>
+<a href="/pages/settings.html">⚙ Settings</a>
+</aside>
+
+<main class="main">
+<div class="eyebrow">BUSINESS INTELLIGENCE / REPORTING</div>
+<h1>Reports Centre</h1>
+<div class="sub">Generate, review and export structured logistics reports from your LOGIWISE database.</div>
+
+<section class="hero">
+<h2>Your logistics data. Decision-ready reports.</h2>
+<p>Access shipment, expense, fuel, fleet, delivery and profitability records in one reporting workspace. Export individual reports as CSV files for spreadsheet analysis or print them as business documents.</p>
+<div class="status">● DATABASE CONNECTED THROUGH LOGIWISE APIs</div>
+</section>
+
+<section class="filters">
+<div class="field">
+<label for="startDate">FROM DATE</label>
+<input type="date" id="startDate">
+</div>
+<div class="field">
+<label for="endDate">TO DATE</label>
+<input type="date" id="endDate">
+</div>
+<div class="field">
+<label for="reportType">REPORT CATEGORY</label>
+<select id="reportType">
+<option value="all">All report categories</option>
+<option value="shipments">Shipments</option>
+<option value="expenses">Expenses</option>
+<option value="fuel">Fuel</option>
+<option value="routes">Routes</option>
+<option value="vehicles">Vehicles</option>
+<option value="drivers">Drivers</option>
+<option value="operations">Operational expenses</option>
+<option value="anomalies">Cost anomalies</option>
+<option value="deliveries">Deliveries</option>
+<option value="revenues">Profitability</option>
+</select>
+</div>
+<button onclick="loadReports()">Apply filters</button>
+<button class="secondary" onclick="clearFilters()">Clear filters</button>
+</section>
+
+<div class="section-title">Reporting Overview</div>
+<section class="kpis">
+<div class="kpi"><small>SHIPMENT RECORDS</small><strong id="shipmentCount">—</strong></div>
+<div class="kpi"><small>EXPENSE RECORDS</small><strong id="expenseCount">—</strong></div>
+<div class="kpi"><small>FUEL RECORDS</small><strong id="fuelCount">—</strong></div>
+<div class="kpi"><small>REVENUE RECORDS</small><strong id="revenueCount">—</strong></div>
+</section>
+
+<div class="section-title">Downloadable Reports</div>
+<section class="report-grid" id="reportGrid">
+<div class="report">
+<div class="report-head"><div class="report-icon">▣</div><div><h3>Shipment Report</h3><div class="sub">Shipment records and cost comparison</div></div></div>
+<p>Shipment codes, routes, distances, status, estimated cost and actual cost.</p>
+<div class="report-actions"><button onclick="downloadReport('shipments')">↓ Download CSV</button><button class="secondary" onclick="previewReport('shipments')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">▤</div><div><h3>Expense Report</h3><div class="sub">General expense ledger</div></div></div>
+<p>Expense category, description, linked shipment, amount, payment method and date.</p>
+<div class="report-actions"><button onclick="downloadReport('expenses')">↓ Download CSV</button><button class="secondary" onclick="previewReport('expenses')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">⛽</div><div><h3>Fuel Analysis Report</h3><div class="sub">Fuel usage and expenditure</div></div></div>
+<p>Vehicle, fuel type, litres, unit price, total fuel cost and odometer readings.</p>
+<div class="report-actions"><button onclick="downloadReport('fuel')">↓ Download CSV</button><button class="secondary" onclick="previewReport('fuel')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">⌁</div><div><h3>Route Cost Report</h3><div class="sub">Route expenditure analysis</div></div></div>
+<p>Route distance, vehicle type, fuel cost, toll cost, other cost and actual cost.</p>
+<div class="report-actions"><button onclick="downloadReport('routes')">↓ Download CSV</button><button class="secondary" onclick="previewReport('routes')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">▰</div><div><h3>Vehicle Report</h3><div class="sub">Fleet and operating expenses</div></div></div>
+<p>Vehicle registration, type, mileage, distance, purchase, maintenance and insurance costs.</p>
+<div class="report-actions"><button onclick="downloadReport('vehicles')">↓ Download CSV</button><button class="secondary" onclick="previewReport('vehicles')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">♙</div><div><h3>Driver Report</h3><div class="sub">Driver performance and payroll</div></div></div>
+<p>Driver details, salary, allowances, bonus, deliveries and distance.</p>
+<div class="report-actions"><button onclick="downloadReport('drivers')">↓ Download CSV</button><button class="secondary" onclick="previewReport('drivers')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">◇</div><div><h3>Operational Expense Report</h3><div class="sub">Toll and other operational spending</div></div></div>
+<p>Expense category, location, shipment, vehicle, amount and payment reference.</p>
+<div class="report-actions"><button onclick="downloadReport('operations')">↓ Download CSV</button><button class="secondary" onclick="previewReport('operations')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">⚠</div><div><h3>Cost Anomaly Report</h3><div class="sub">Potential cost irregularities</div></div></div>
+<p>Detected anomaly type, severity, explanation, expected cost, actual cost and recommendation.</p>
+<div class="report-actions"><button onclick="downloadReport('anomalies')">↓ Download CSV</button><button class="secondary" onclick="previewReport('anomalies')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">◷</div><div><h3>Delivery Performance Report</h3><div class="sub">Delivery status and delay analysis</div></div></div>
+<p>Delivery, shipment, driver, vehicle, expected and actual dates, delay and delivery cost.</p>
+<div class="report-actions"><button onclick="downloadReport('deliveries')">↓ Download CSV</button><button class="secondary" onclick="previewReport('deliveries')">Preview</button></div>
+</div>
+<div class="report">
+<div class="report-head"><div class="report-icon">₹</div><div><h3>Profitability Report</h3><div class="sub">Revenue and profit analysis</div></div></div>
+<p>Customer revenue, logistics cost, other cost, total cost, profit and profit margin.</p>
+<div class="report-actions"><button onclick="downloadReport('revenues')">↓ Download CSV</button><button class="secondary" onclick="previewReport('revenues')">Preview</button></div>
+</div>
+</section>
+
+<div id="message">Loading database records...</div>
+
+<section class="table-panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px">
+<div><h3 style="margin:0 0 5px;font-size:16px">Report Preview</h3><div class="sub" id="previewTitle">Select Preview on any report to inspect its records.</div></div>
+<button class="dark" onclick="window.print()">Print current page</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead id="previewHead"><tr><th>REPORT PREVIEW</th></tr></thead>
+<tbody id="previewBody"><tr><td class="empty">Choose a report and click Preview.</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<div class="notice">Data accuracy note: Reports contain records currently returned by your LOGIWISE application APIs. CSV exports are generated in your browser. Blank or missing database fields are shown as empty values, not invented information. Printing uses your browser's print dialog.</div>
+</main>
+
+<script>
+const endpoints={
+ shipments:'/api/v1/shipments',
+ expenses:'/api/v1/expenses',
+ fuel:'/api/v1/fuel-records',
+ routes:'/api/v1/routes',
+ vehicles:'/api/v1/vehicles',
+ drivers:'/api/v1/drivers',
+ operations:'/api/v1/operational-expenses',
+ anomalies:'/api/v1/cost-anomalies',
+ deliveries:'/api/v1/deliveries',
+ revenues:'/api/v1/revenues'
+};
+
+const titles={
+ shipments:'Shipment Report',expenses:'Expense Report',fuel:'Fuel Analysis Report',
+ routes:'Route Cost Report',vehicles:'Vehicle Report',drivers:'Driver Report',
+ operations:'Operational Expense Report',anomalies:'Cost Anomaly Report',
+ deliveries:'Delivery Performance Report',revenues:'Profitability Report'
+};
+
+let records={};
+let filtered={};
+let activeReport='shipments';
+
+const columns={
+ shipments:['shipmentCode','origin','destination','distanceKm','weightKg','status','estimatedCost','actualCost','createdAt'],
+ expenses:['shipmentCode','category','description','amount','expenseDate','paymentMethod','referenceNumber'],
+ fuel:['shipmentCode','vehicleNumber','fuelType','quantityLitres','pricePerLitre','totalCost','fuelDate','fuelStation','odometerReading'],
+ routes:['routeName','origin','destination','distanceKm','vehicleType','fuelCost','tollCost','otherCost','estimatedCost','actualCost','routeStatus'],
+ vehicles:['vehicleNumber','vehicleType','manufacturer','model','fuelType','mileageKmPerLitre','totalDistanceKm','purchaseCost','maintenanceCost','insuranceCost','vehicleStatus'],
+ drivers:['driverCode','driverName','licenseType','joiningDate','monthlySalary','allowance','bonus','totalDeliveries','totalDistanceKm','driverStatus'],
+ operations:['expenseCategory','expenseName','shipmentCode','vehicleNumber','location','amount','expenseDate','paymentMethod','referenceNumber','description'],
+ anomalies:['anomalyType','severity','title','explanation','shipmentCode','vehicleNumber','expectedAmount','actualAmount','excessAmount','recommendation','detectedAt'],
+ deliveries:['deliveryCode','shipmentCode','driverCode','vehicleNumber','origin','destination','dispatchDate','expectedDeliveryDate','actualDeliveryDate','deliveryStatus','distanceKm','deliveryCost','delayHours','remarks'],
+ revenues:['revenueCode','shipmentCode','customerName','origin','destination','revenueAmount','logisticsCost','otherCost','totalCost','profit','profitMargin','revenueDate','paymentStatus','remarks']
+};
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function csvValue(value){
+ let s=String(value??'');
+ if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function inDateRange(row,key){
+ const date=row.expenseDate||row.fuelDate||row.revenueDate||row.dispatchDate||row.detectedAt||row.createdAt||row.joiningDate;
+ const from=document.getElementById('startDate').value;
+ const to=document.getElementById('endDate').value;
+ if(from&&(!date||date.slice(0,10)<from))return false;
+ if(to&&(!date||date.slice(0,10)>to))return false;
+ return true;
+}
+async function loadReports(){
+ const message=document.getElementById('message');
+ message.textContent='Fetching records from LOGIWISE database...';
+ try{
+ const keys=Object.keys(endpoints);
+ const results=await Promise.all(keys.map(async key=>{
+  const response=await fetch(endpoints[key]);
+  if(!response.ok)throw new Error(titles[key]+' API returned '+response.status);
+  return [key,await response.json()];
+ }));
+ records=Object.fromEntries(results);
+ filtered={};
+ for(const key of keys)filtered[key]=records[key].filter(row=>inDateRange(row,key));
+ document.getElementById('shipmentCount').textContent=filtered.shipments.length;
+ document.getElementById('expenseCount').textContent=filtered.expenses.length;
+ document.getElementById('fuelCount').textContent=filtered.fuel.length;
+ document.getElementById('revenueCount').textContent=filtered.revenues.length;
+ message.textContent='Successfully loaded records from all 10 report categories.';
+ if(activeReport)showPreview(activeReport);
+ }catch(error){
+ message.textContent='Could not load reports: '+error.message+'. Check that Spring Boot is running and all APIs are available.';
+ console.error(error);
+ }
+}
+function downloadReport(key){
+ const rows=filtered[key]||[];
+ if(!rows.length){alert('No records available for '+titles[key]+'. Add records or change the date filters.');return}
+ const fields=columns[key];
+ const lines=[fields.map(csvValue).join(',')];
+ rows.forEach(row=>lines.push(fields.map(field=>csvValue(row[field])).join(',')));
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='LOGIWISE_'+key+'_report_'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ document.getElementById('message').textContent=titles[key]+' downloaded successfully.';
+}
+function showPreview(key){
+ activeReport=key;
+ const rows=filtered[key]||[];
+ const fields=columns[key];
+ document.getElementById('previewTitle').textContent=titles[key]+' · '+rows.length+' records';
+ document.getElementById('previewHead').innerHTML='<tr>'+fields.map(f=>'<th>'+escapeHTML(f.replace(/([A-Z])/g,' $1'))+'</th>').join('')+'</tr>';
+ document.getElementById('previewBody').innerHTML=rows.length?rows.slice(0,100).map(row=>'<tr>'+fields.map(f=>'<td>'+escapeHTML(row[f])+'</td>').join('')+'</tr>').join(''):'<tr><td class="empty" colspan="'+fields.length+'">No records match the current date filters.</td></tr>';
+}
+function previewReport(key){
+ showPreview(key);
+ document.getElementById('previewTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function clearFilters(){
+ document.getElementById('startDate').value='';
+ document.getElementById('endDate').value='';
+ document.getElementById('reportType').value='all';
+ loadReports();
+}
+document.getElementById('reportType').addEventListener('change',e=>{
+ const key=e.target.value;
+ if(key==='all'){document.getElementById('previewTitle').textContent='Select Preview on any report to inspect its records.';return}
+ showPreview(key);
+});
+loadReports();
+</script>
+</body>
+</html>

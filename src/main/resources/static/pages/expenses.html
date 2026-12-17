@@ -1,0 +1,1452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LOGIWISE | Expense Management</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f5fb;
+    color: #25243a;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: linear-gradient(165deg, #21133f, #43216d, #30204d);
+    color: white;
+    padding: 25px 16px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 5px 12px;
+}
+
+.tagline {
+    font-size: 11px;
+    color: #c8b7e8;
+    margin: 8px 12px 30px;
+}
+
+.nav-title {
+    font-size: 10px;
+    color: #a99bc4;
+    margin: 20px 12px 9px;
+    letter-spacing: 1.5px;
+}
+
+.nav a {
+    display: block;
+    color: #d9d1e9;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+.nav a:hover,
+.nav a.active {
+    background: #7650a7;
+    color: white;
+}
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.topbar small {
+    color: #85849b;
+}
+
+.topbar strong {
+    font-size: 14px;
+    color: #55368a;
+}
+
+.hero {
+    background: linear-gradient(110deg, #51318d, #9161c8, #c07acb);
+    border-radius: 20px;
+    padding: 30px;
+    color: white;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #eee1ff;
+    font-size: 13px;
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+.hero .symbol {
+    position: absolute;
+    right: 35px;
+    top: 10px;
+    font-size: 85px;
+    opacity: .2;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 23px;
+}
+
+.kpi {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #30204d0c;
+    border: 1px solid #eeeaf5;
+}
+
+.kpi small {
+    color: #85849b;
+    font-size: 12px;
+}
+
+.kpi h2 {
+    font-size: 24px;
+    margin-top: 12px;
+    color: #33204f;
+    overflow-wrap: anywhere;
+}
+
+.kpi .icon {
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.panel {
+    background: white;
+    border-radius: 16px;
+    padding: 23px;
+    box-shadow: 0 5px 20px #30204d0b;
+    border: 1px solid #eeeaf5;
+    min-width: 0;
+}
+
+.panel h3 {
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.sub {
+    font-size: 12px;
+    color: #9290a5;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field.full {
+    grid-column: 1/-1;
+}
+
+label {
+    font-size: 12px;
+    color: #615d72;
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e3dfeb;
+    border-radius: 9px;
+    background: #fcfbff;
+    outline: none;
+    font: 13px Arial;
+    color: #302a40;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #8657bd;
+    box-shadow: 0 0 0 3px #8657bd15;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #6940a1;
+    color: white;
+}
+
+.primary:hover {
+    background: #51318d;
+}
+
+.secondary {
+    background: #eeeaf5;
+    color: #59447b;
+}
+
+.chart-wrap {
+    height: 245px;
+    position: relative;
+}
+
+.table-panel {
+    margin-top: 20px;
+}
+
+.table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.table-head input {
+    max-width: 230px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 750px;
+}
+
+th {
+    text-align: left;
+    background: #f7f5fb;
+    color: #777187;
+    font-size: 11px;
+    padding: 14px;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #f0edf5;
+    font-size: 12px;
+}
+
+.status {
+    background: #eee8fa;
+    color: #68429a;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+.edit {
+    background: #e9e3f8;
+    color: #60418e;
+    margin: 2px;
+}
+
+.delete {
+    background: #ffe8e9;
+    color: #bb4550;
+    margin: 2px;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #9692a4;
+}
+
+.notice {
+    font-size: 12px;
+    margin-top: 12px;
+    color: #6a5a80;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notice.error {
+    color: #bd3545;
+}
+
+.notice.success {
+    color: #218653;
+}
+
+@media(max-width: 1100px) {
+    .kpis {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+        padding: 15px;
+    }
+
+    .kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .hero .symbol {
+        display: none;
+    }
+
+    .table-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .table-head input {
+        max-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">LOGIWISE</div>
+
+        <div class="tagline">
+            INTELLIGENT LOGISTICS ANALYTICS
+        </div>
+
+        <div class="nav-title">WORKSPACE</div>
+
+        <nav class="nav">
+
+            <a href="/">✦ Overview Dashboard</a>
+
+            <a href="/pages/shipments.html">
+                ▣ Shipment Management
+            </a>
+
+            <a class="active" href="/pages/expenses.html">
+                ₹ Expense Management
+            </a>
+
+            <div class="nav-title">COST INTELLIGENCE</div>
+
+            <a href="/pages/fuel.html">⛽ Fuel Analysis</a>
+
+            <a href="/pages/routes.html">⌁ Route Analysis</a>
+
+            <a href="/pages/vehicles.html">🚚 Vehicle Analysis</a>
+
+            <a href="/pages/drivers.html">♙ Driver Analysis</a>
+
+            <a href="/pages/operational-expenses.html">
+                ▤ Toll & Operations
+            </a>
+
+            <a href="/pages/leakage.html">⚠ Cost Leakage</a>
+
+            <div class="nav-title">PERFORMANCE</div>
+
+            <a href="/pages/delivery.html">
+                ◷ Delivery Performance
+            </a>
+
+            <a href="/pages/profitability.html">
+                ↗ Profitability & Savings
+            </a>
+
+            <a href="/pages/trends.html">
+                ▥ Comparative Trends
+            </a>
+
+            <a href="/pages/reports.html">
+                ▤ Reports Centre
+            </a>
+
+            <a href="/pages/settings.html">
+                ⚙ Settings
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <small>LOGIWISE / FINANCIAL CONTROL /</small>
+                <br>
+                <strong>Expense Management</strong>
+            </div>
+
+            <strong>● SYSTEM ONLINE</strong>
+
+        </div>
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="symbol">₹</div>
+
+            <h1>Expense Control Centre</h1>
+
+            <p>
+                Track every rupee spent across your logistics operations.
+                Record expenses, connect them to shipments, identify
+                spending patterns and gain better financial visibility.
+            </p>
+
+        </section>
+
+        <!-- KPI CARDS -->
+        <section class="kpis">
+
+            <div class="kpi">
+                <div class="icon">💰</div>
+                <small>Total Recorded Expenses</small>
+                <h2 id="totalAmount">₹0.00</h2>
+            </div>
+
+            <div class="kpi">
+                <div class="icon">🧾</div>
+                <small>Expense Records</small>
+                <h2 id="totalRecords">0</h2>
+            </div>
+
+            <div class="kpi">
+                <div class="icon">📊</div>
+                <small>Average Expense</small>
+                <h2 id="averageAmount">₹0.00</h2>
+            </div>
+
+            <div class="kpi">
+                <div class="icon">🚚</div>
+                <small>Shipment-linked Expenses</small>
+                <h2 id="linkedCount">0</h2>
+            </div>
+
+        </section>
+
+        <!-- FORM AND CHART -->
+        <section class="content-grid">
+
+            <!-- EXPENSE FORM -->
+            <div class="panel">
+
+                <h3 id="formTitle">＋ Record New Expense</h3>
+
+                <p class="sub">
+                    Enter an operational expense to save it in your
+                    LOGIWISE database.
+                </p>
+
+                <form id="expenseForm">
+
+                    <input type="hidden" id="expenseId">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label for="category">
+                                Expense Category *
+                            </label>
+
+                            <select id="category" required>
+
+                                <option value="">
+                                    Select category
+                                </option>
+
+                                <option>Fuel</option>
+                                <option>Toll</option>
+                                <option>Driver Salary</option>
+                                <option>Vehicle Maintenance</option>
+                                <option>Loading / Unloading</option>
+                                <option>Food & Accommodation</option>
+                                <option>Insurance</option>
+                                <option>Warehouse</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="amount">
+                                Amount (₹) *
+                            </label>
+
+                            <input
+                                id="amount"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="Enter amount"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="shipmentCode">
+                                Shipment Code (Optional)
+                            </label>
+
+                            <input
+                                id="shipmentCode"
+                                list="shipmentOptions"
+                                placeholder="e.g. LOGI-1001"
+                            >
+
+                            <datalist id="shipmentOptions"></datalist>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="expenseDate">
+                                Expense Date *
+                            </label>
+
+                            <input
+                                id="expenseDate"
+                                type="date"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="paymentMethod">
+                                Payment Method
+                            </label>
+
+                            <select id="paymentMethod">
+
+                                <option value="">
+                                    Select method
+                                </option>
+
+                                <option>Cash</option>
+                                <option>UPI</option>
+                                <option>Bank Transfer</option>
+                                <option>Credit Card</option>
+                                <option>Company Account</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="referenceNumber">
+                                Reference Number
+                            </label>
+
+                            <input
+                                id="referenceNumber"
+                                placeholder="Invoice / transaction ID"
+                            >
+
+                        </div>
+
+                        <div class="field full">
+
+                            <label for="description">
+                                Description *
+                            </label>
+
+                            <textarea
+                                id="description"
+                                placeholder="Explain what this expense was for..."
+                                required
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <div class="actions">
+
+                        <button
+                            class="primary"
+                            type="submit"
+                            id="saveButton"
+                        >
+                            Save Expense
+                        </button>
+
+                        <button
+                            class="secondary"
+                            type="button"
+                            id="clearButton"
+                        >
+                            Clear Form
+                        </button>
+
+                    </div>
+
+                    <p class="notice" id="formMessage" aria-live="polite">
+                        * Required fields must be completed.
+                    </p>
+
+                </form>
+
+            </div>
+
+            <!-- EXPENSE CHART -->
+            <div class="panel">
+
+                <h3>Expense Distribution</h3>
+
+                <p class="sub">
+                    Spending breakdown by category based on saved records.
+                </p>
+
+                <div class="chart-wrap">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+                <p class="notice">
+                    The chart updates when expense records are added,
+                    edited or deleted.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- EXPENSE TABLE -->
+        <section class="panel table-panel">
+
+            <div class="table-head">
+
+                <div>
+                    <h3>Expense Ledger</h3>
+
+                    <p class="sub">
+                        All recorded operational expenses
+                    </p>
+                </div>
+
+                <input
+                    id="searchInput"
+                    placeholder="Search category or shipment..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>DATE</th>
+                            <th>CATEGORY</th>
+                            <th>SHIPMENT</th>
+                            <th>DESCRIPTION</th>
+                            <th>AMOUNT</th>
+                            <th>PAYMENT</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="expenseRows">
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                Loading expense records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+// ============================================
+// LOGIWISE EXPENSE MANAGEMENT
+// ============================================
+
+const API = "/api/v1/expenses";
+
+let expenses = [];
+let chart = null;
+
+
+// ============================================
+// CSRF TOKEN
+// ============================================
+
+async function getCsrfHeaders() {
+
+    const response = await fetch("/api/auth/csrf", {
+        method: "GET",
+        credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "Unable to get security token. Please log in again."
+        );
+    }
+
+    const csrf = await response.json();
+
+    if (!csrf.token || !csrf.headerName) {
+        throw new Error("Invalid CSRF token. Refresh the page.");
+    }
+
+    return {
+        "Content-Type": "application/json",
+        [csrf.headerName]: csrf.token
+    };
+}
+
+
+// ============================================
+// FORMAT CURRENCY
+// ============================================
+
+function money(value) {
+
+    return "₹" + Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+// ============================================
+// SAFE HTML OUTPUT
+// ============================================
+
+function safe(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+
+}
+
+
+// ============================================
+// ERROR MESSAGE HANDLING
+// ============================================
+
+async function getErrorMessage(response) {
+
+    const text = await response.text();
+
+    if (!text) {
+        return `Request failed. Status: ${response.status}`;
+    }
+
+    try {
+
+        const data = JSON.parse(text);
+
+        if (typeof data === "string") {
+            return data;
+        }
+
+        return data.message || data.error || text;
+
+    } catch {
+
+        return text;
+
+    }
+
+}
+
+
+// ============================================
+// LOAD SHIPMENTS
+// ============================================
+
+async function loadShipments() {
+
+    try {
+
+        const response = await fetch("/api/v1/shipments", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            console.error(
+                "Shipment loading failed:",
+                response.status
+            );
+            return;
+        }
+
+        const shipments = await response.json();
+
+        document.getElementById("shipmentOptions").innerHTML =
+            shipments.map(s => `
+                <option value="${safe(s.shipmentCode)}">
+                    ${safe(s.origin)} → ${safe(s.destination)}
+                </option>
+            `).join("");
+
+    } catch (error) {
+
+        console.error("Shipment loading error:", error);
+
+    }
+
+}
+
+
+// ============================================
+// LOAD EXPENSES
+// ============================================
+
+async function loadExpenses() {
+
+    try {
+
+        const response = await fetch(API, {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error(await getErrorMessage(response));
+        }
+
+        expenses = await response.json();
+
+        updateDashboard();
+        renderTable();
+        renderChart();
+
+    } catch (error) {
+
+        document.getElementById("expenseRows").innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    ${safe(error.message)}
+                </td>
+            </tr>
+        `;
+
+        console.error("Expense loading error:", error);
+
+    }
+
+}
+
+
+// ============================================
+// UPDATE DASHBOARD
+// ============================================
+
+function updateDashboard() {
+
+    const total = expenses.reduce(
+        (sum, e) => sum + Number(e.amount || 0),
+        0
+    );
+
+    const linked = expenses.filter(
+        e => e.shipmentCode && e.shipmentCode.trim()
+    ).length;
+
+    document.getElementById("totalAmount").textContent =
+        money(total);
+
+    document.getElementById("totalRecords").textContent =
+        expenses.length;
+
+    document.getElementById("averageAmount").textContent =
+        money(expenses.length ? total / expenses.length : 0);
+
+    document.getElementById("linkedCount").textContent =
+        linked;
+
+}
+
+
+// ============================================
+// RENDER EXPENSE TABLE
+// ============================================
+
+function renderTable() {
+
+    const query = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const filtered = expenses.filter(e =>
+
+        String(e.category || "")
+            .toLowerCase().includes(query) ||
+
+        String(e.shipmentCode || "")
+            .toLowerCase().includes(query) ||
+
+        String(e.description || "")
+            .toLowerCase().includes(query)
+
+    );
+
+    const body = document.getElementById("expenseRows");
+
+    if (!filtered.length) {
+
+        body.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    No matching expense records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    body.innerHTML = filtered.map(e => `
+
+        <tr>
+
+            <td>#${e.id}</td>
+
+            <td>${safe(e.expenseDate || "-")}</td>
+
+            <td>
+                <span class="status">
+                    ${safe(e.category)}
+                </span>
+            </td>
+
+            <td>
+                ${safe(e.shipmentCode || "General")}
+            </td>
+
+            <td>
+                ${safe(e.description)}
+            </td>
+
+            <td>
+                <strong>${money(e.amount)}</strong>
+            </td>
+
+            <td>
+                ${safe(e.paymentMethod || "-")}
+            </td>
+
+            <td>
+
+                <button
+                    class="edit"
+                    onclick="editExpense(${Number(e.id)})"
+                >
+                    Edit
+                </button>
+
+                <button
+                    class="delete"
+                    onclick="deleteExpense(${Number(e.id)})"
+                >
+                    Delete
+                </button>
+
+            </td>
+
+        </tr>
+
+    `).join("");
+
+}
+
+
+// ============================================
+// EXPENSE DISTRIBUTION CHART
+// ============================================
+
+function renderChart() {
+
+    const totals = {};
+
+    expenses.forEach(e => {
+
+        const category = e.category || "Other";
+
+        totals[category] =
+            (totals[category] || 0) + Number(e.amount || 0);
+
+    });
+
+    const labels = Object.keys(totals);
+
+    const values = Object.values(totals);
+
+    if (chart) {
+        chart.destroy();
+    }
+
+    chart = new Chart(
+        document.getElementById("expenseChart"),
+        {
+            type: "doughnut",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    data: values,
+
+                    backgroundColor: [
+                        "#7950b5",
+                        "#e69a53",
+                        "#45a9a0",
+                        "#e16d8a",
+                        "#7188cf",
+                        "#b77bc8",
+                        "#8bb66c",
+                        "#e1c45c",
+                        "#8d91a8"
+                    ],
+
+                    borderWidth: 3,
+
+                    borderColor: "#ffffff"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            boxWidth: 10,
+                            padding: 13,
+                            font: {
+                                size: 10
+                            }
+                        }
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: context =>
+                                context.label + ": " +
+                                money(context.raw)
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+// ============================================
+// SAVE OR UPDATE EXPENSE
+// ============================================
+
+document.getElementById("expenseForm")
+    .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById("expenseId").value;
+
+    const shipmentCode =
+        document.getElementById("shipmentCode").value.trim();
+
+    const data = {
+
+        category:
+            document.getElementById("category").value,
+
+        amount:
+            Number(document.getElementById("amount").value),
+
+        shipmentCode:
+            shipmentCode || null,
+
+        expenseDate:
+            document.getElementById("expenseDate").value,
+
+        paymentMethod:
+            document.getElementById("paymentMethod").value || null,
+
+        referenceNumber:
+            document.getElementById("referenceNumber").value.trim() || null,
+
+        description:
+            document.getElementById("description").value.trim()
+
+    };
+
+    const button = document.getElementById("saveButton");
+
+    const message = document.getElementById("formMessage");
+
+    button.disabled = true;
+
+    button.textContent = "Saving...";
+
+    message.className = "notice";
+
+    message.textContent = "Saving expense...";
+
+    try {
+
+        const headers = await getCsrfHeaders();
+
+        const response = await fetch(
+            id ? `${API}/${id}` : API,
+            {
+                method: id ? "PUT" : "POST",
+
+                credentials: "same-origin",
+
+                headers: headers,
+
+                body: JSON.stringify(data)
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                await getErrorMessage(response)
+            );
+
+        }
+
+        resetForm();
+
+        message.textContent = id
+            ? "Expense updated successfully!"
+            : "Expense saved successfully!";
+
+        message.className = "notice success";
+
+        await loadExpenses();
+
+    } catch (error) {
+
+        message.textContent = "Error: " + error.message;
+
+        message.className = "notice error";
+
+        console.error("Expense save error:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Save Expense";
+
+    }
+
+});
+
+
+// ============================================
+// EDIT EXPENSE
+// ============================================
+
+function editExpense(id) {
+
+    const e = expenses.find(item => Number(item.id) === Number(id));
+
+    if (!e) {
+        return;
+    }
+
+    document.getElementById("expenseId").value = e.id;
+
+    document.getElementById("category").value =
+        e.category || "";
+
+    document.getElementById("amount").value =
+        e.amount;
+
+    document.getElementById("shipmentCode").value =
+        e.shipmentCode || "";
+
+    document.getElementById("expenseDate").value =
+        e.expenseDate || "";
+
+    document.getElementById("paymentMethod").value =
+        e.paymentMethod || "";
+
+    document.getElementById("referenceNumber").value =
+        e.referenceNumber || "";
+
+    document.getElementById("description").value =
+        e.description || "";
+
+    document.getElementById("formTitle").textContent =
+        "✎ Edit Expense";
+
+    document.getElementById("saveButton").textContent =
+        "Update Expense";
+
+    document.getElementById("formMessage").textContent =
+        "Editing expense #" + id;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// ============================================
+// DELETE EXPENSE
+// ============================================
+
+async function deleteExpense(id) {
+
+    if (!confirm("Are you sure you want to delete this expense?")) {
+        return;
+    }
+
+    try {
+
+        const headers = await getCsrfHeaders();
+
+        const response = await fetch(`${API}/${id}`, {
+
+            method: "DELETE",
+
+            credentials: "same-origin",
+
+            headers: headers
+
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                await getErrorMessage(response)
+            );
+
+        }
+
+        await loadExpenses();
+
+        alert("Expense deleted successfully!");
+
+    } catch (error) {
+
+        alert("Delete failed: " + error.message);
+
+        console.error("Expense delete error:", error);
+
+    }
+
+}
+
+
+// ============================================
+// RESET FORM
+// ============================================
+
+function resetForm() {
+
+    document.getElementById("expenseForm").reset();
+
+    document.getElementById("expenseId").value = "";
+
+    document.getElementById("formTitle").textContent =
+        "＋ Record New Expense";
+
+    document.getElementById("saveButton").textContent =
+        "Save Expense";
+
+    document.getElementById("formMessage").textContent =
+        "* Required fields must be completed.";
+
+    document.getElementById("formMessage").className =
+        "notice";
+
+    document.getElementById("expenseDate").value =
+        new Date().toISOString().slice(0, 10);
+
+}
+
+
+// ============================================
+// SEARCH
+// ============================================
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderTable);
+
+
+// ============================================
+// CLEAR FORM BUTTON
+// ============================================
+
+document.getElementById("clearButton")
+    .addEventListener("click", resetForm);
+
+
+// ============================================
+// INITIALIZE PAGE
+// ============================================
+
+document.getElementById("expenseDate").value =
+    new Date().toISOString().slice(0, 10);
+
+loadShipments();
+
+loadExpenses();
+
+</script>
+
+</body>
+</html>

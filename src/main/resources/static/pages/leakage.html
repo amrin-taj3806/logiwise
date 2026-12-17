@@ -1,0 +1,884 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOGIWISE | Cost Leakage Intelligence</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3fc;color:#29233f;font-family:Inter,Arial,sans-serif}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(160deg,#211345,#49217e 65%,#773dbd);color:white;padding:23px 16px;overflow-y:auto;z-index:5}
+.brand{font-size:22px;font-weight:800;letter-spacing:2px;margin:9px}
+.brand small{display:block;font-size:9px;color:#c9b6ff;letter-spacing:2px;margin-top:7px}
+.navtitle{font-size:10px;color:#bba8e9;margin:29px 12px 10px;letter-spacing:1.5px}
+.nav a{display:block;color:#ded5f6;text-decoration:none;padding:12px;border-radius:10px;font-size:12px;margin:4px 0}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#8859ed,#b14edb);color:white}
+.main{margin-left:245px;padding:27px 30px 50px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:23px}
+.crumb{font-size:11px;color:#89869e}
+.profile{background:white;padding:11px 15px;border-radius:11px;font-size:11px;font-weight:700}
+.hero{padding:30px;border-radius:22px;background:linear-gradient(115deg,#372080,#8546d8 58%,#e45caa);color:white;position:relative;overflow:hidden;box-shadow:0 15px 35px #7443c333}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:40px solid #ffffff19;border-radius:50%;right:20px;top:-115px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#e8dcff;font-weight:700}
+.hero h1{font-size:27px;margin:12px 0 8px}
+.hero p{font-size:12px;line-height:1.8;color:#eee3ff;max-width:620px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;padding:11px 16px;border-radius:9px;font-weight:700;font-size:11px;cursor:pointer}
+.primary{background:linear-gradient(100deg,#693ad5,#a04cdb);color:white}
+.white{background:white;color:#6336c7}
+.light{background:#f0ecfa;color:#6035bc}
+button:disabled{opacity:.6;cursor:wait}
+.section{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px;gap:10px;flex-wrap:wrap}
+.section h2{font-size:16px;margin:0}
+.section span{font-size:10px;color:#89869e}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.card,.panel{background:white;border:1px solid #eeeaf8;border-radius:17px;padding:19px;box-shadow:0 5px 22px #33205b0b;min-width:0}
+.klabel{font-size:10px;color:#89869e;font-weight:700}
+.kvalue{font-size:25px;font-weight:800;margin:14px 0 5px;overflow-wrap:anywhere}
+.kfoot{font-size:10px;color:#89869e}
+.icon{float:right;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;font-size:17px}
+.purple{background:#eee7ff;color:#713ce0}
+.orange{background:#fff0df;color:#e38a27}
+.pink{background:#ffe7f1;color:#dc5593}
+.green{background:#e1f8f3;color:#16a68b}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:15px}
+.panel h3{font-size:13px;margin:0 0 5px}
+.sub{font-size:10px;color:#89869e;margin-bottom:16px}
+.chartbox{height:230px;position:relative}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+.filters input,.filters select{padding:10px;border:1px solid #e7e1f2;background:white;border-radius:9px;font:11px Inter}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:850px}
+th{text-align:left;background:#f8f6fc;color:#89869e;font-size:9px;letter-spacing:.7px;padding:13px}
+td{padding:14px 13px;border-bottom:1px solid #f0edf6;font-size:10px;vertical-align:top}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:800}
+.high{background:#ffe4e9;color:#c83e5d}
+.medium{background:#fff0d9;color:#c17a1d}
+.low{background:#e3f7ee;color:#168a67}
+.empty{text-align:center;padding:28px;color:#89869e}
+.insight{padding:15px;border-radius:13px;background:linear-gradient(110deg,#eee8ff,#fff0f7);border:1px solid #e8dcff;font-size:11px;line-height:1.8;color:#55417d;margin-top:15px}
+.status{font-size:11px;margin-top:12px;font-weight:700}
+.risk-panel{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center}
+.risk-circle{width:125px;height:125px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#8051e7 0deg,#eeeaf6 0deg);position:relative}
+.risk-circle:before{content:"";position:absolute;inset:9px;border-radius:50%;background:white}
+.risk-circle strong{position:relative;font-size:25px;color:#713ce0}
+.risk-details h3{font-size:17px;margin:0 0 8px}
+.risk-details p{font-size:11px;color:#89869e;line-height:1.7}
+.analysis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.analysis-item{padding:17px;background:#faf9fe;border:1px solid #eeeaf8;border-radius:13px}
+.analysis-item small{font-size:10px;color:#89869e}
+.analysis-item h3{font-size:20px;margin:10px 0;color:#6035bc}
+.analysis-item p{font-size:10px;color:#89869e;line-height:1.6}
+.progress{height:9px;background:#eeeaf6;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8051e7,#ef83b5);width:0;transition:width .4s}
+.rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.rule-card{background:white;border:1px solid #eeeaf8;border-radius:14px;padding:17px}
+.rule-card h3{font-size:12px;margin:0 0 9px}
+.rule-card p{font-size:10px;color:#89869e;line-height:1.7;margin:0}
+footer{text-align:center;color:#aaa2b7;font-size:10px;padding:30px 0}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}.rule-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.analysis-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{position:relative;width:100%;height:auto;padding:13px}.nav{display:flex;overflow-x:auto}.navtitle{display:none}.nav a{white-space:nowrap}.main{margin:0;padding:16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.kvalue{font-size:19px}.hero{padding:21px}.hero h1{font-size:21px}.main{padding:11px}.risk-panel{grid-template-columns:1fr}.risk-circle{margin:auto}.rule-grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="brand">LOGIWISE<small>INTELLIGENT LOGISTICS ANALYTICS</small></div>
+<div class="navtitle">WORKSPACE</div>
+
+<nav class="nav">
+<a href="/">◈ Overview Dashboard</a>
+<a href="/pages/shipments.html">▣ Shipment Management</a>
+<a href="/pages/expenses.html">◉ Expense Management</a>
+<a href="/pages/fuel.html">⛽ Fuel Analysis</a>
+<a href="/pages/routes.html">⌁ Route Analysis</a>
+<a href="/pages/vehicles.html">▤ Vehicle Analysis</a>
+<a href="/pages/drivers.html">♙ Driver Analysis</a>
+<a href="/pages/operational-expenses.html">◈ Toll & Operations</a>
+<a class="active" href="/pages/leakage.html">⚠ Cost Leakage</a>
+<a href="/pages/delivery.html">◷ Delivery Performance</a>
+<a href="/pages/profitability.html">◉ Profitability</a>
+<a href="/pages/trends.html">▥ Trends</a>
+<a href="/pages/reports.html">▤ Reports Centre</a>
+<a href="/pages/settings.html">⚙ Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+
+<div class="top">
+<div class="crumb">LOGIWISE / INTELLIGENCE / COST LEAKAGE DETECTION</div>
+<div class="profile">✦ Anomaly Intelligence Centre</div>
+</div>
+
+<section class="hero">
+<div class="eyebrow">EXPLAINABLE COST INTELLIGENCE · MODULE 08</div>
+<h1>Cost Leakage & Anomaly Detection</h1>
+<p>Identify unusual logistics spending, compare actual and estimated costs, detect duplicate operational expenses and reveal potential savings opportunities through transparent evidence-based rules.</p>
+
+<div class="actions">
+<button class="white" id="scanButton" onclick="runScan()">⟳ Run Anomaly Scan</button>
+<button class="white" onclick="exportCSV()">↓ Export Findings</button>
+</div>
+
+<div id="status" class="status">Connecting to LOGIWISE database...</div>
+</section>
+
+<div class="section"><h2>Detection Overview</h2><span>Live results from LOGIWISE database</span></div>
+
+<section class="grid">
+
+<div class="card">
+<span class="icon purple">⚠</span>
+<div class="klabel">TOTAL ANOMALIES</div>
+<div class="kvalue" id="total">0</div>
+<div class="kfoot">Detected potential issues</div>
+</div>
+
+<div class="card">
+<span class="icon orange">▲</span>
+<div class="klabel">HIGH SEVERITY</div>
+<div class="kvalue" id="high">0</div>
+<div class="kfoot">Requires priority review</div>
+</div>
+
+<div class="card">
+<span class="icon pink">◈</span>
+<div class="klabel">MEDIUM SEVERITY</div>
+<div class="kvalue" id="medium">0</div>
+<div class="kfoot">Investigate cost patterns</div>
+</div>
+
+<div class="card">
+<span class="icon green">₹</span>
+<div class="klabel">POTENTIAL EXCESS</div>
+<div class="kvalue" id="excess">₹0</div>
+<div class="kfoot">Sum of flagged excess amounts</div>
+</div>
+
+<div class="card">
+<span class="icon purple">🛡️</span>
+<div class="klabel">RISK SCORE</div>
+<div class="kvalue" id="riskScore">0/100</div>
+<div class="kfoot" id="riskLabel">Awaiting anomaly scan</div>
+</div>
+
+</section>
+
+<div class="section"><h2>Risk Intelligence</h2><span>Calculated from current findings</span></div>
+
+<section class="panel risk-panel">
+<div class="risk-circle" id="riskCircle">
+<strong id="riskCircleValue">0</strong>
+</div>
+<div class="risk-details">
+<h3 id="riskHeading">Awaiting analysis</h3>
+<p id="riskDescription">Run an anomaly scan to calculate the current risk indicator from recorded findings.</p>
+<div class="progress"><div class="progress-fill" id="riskProgress"></div></div>
+</div>
+</section>
+
+<div class="section"><h2>Cost Overrun Analysis</h2><span>Comparison of recorded expected and actual amounts</span></div>
+
+<section class="analysis-grid">
+
+<div class="analysis-item">
+<small>Total Expected Amount</small>
+<h3 id="expectedTotal">₹0</h3>
+<p>Sum of expected amounts in flagged findings.</p>
+</div>
+
+<div class="analysis-item">
+<small>Total Actual Amount</small>
+<h3 id="actualTotal">₹0</h3>
+<p>Sum of actual amounts in flagged findings.</p>
+</div>
+
+<div class="analysis-item">
+<small>Average Excess per Finding</small>
+<h3 id="averageExcess">₹0</h3>
+<p>Average potential excess across recorded findings.</p>
+</div>
+
+</section>
+
+<div class="section"><h2>Anomaly Intelligence</h2><span>Classification and severity</span></div>
+
+<section class="two">
+
+<div class="panel">
+<h3>Anomaly Type Distribution</h3>
+<div class="sub">Number of detected records by detection type</div>
+<div class="chartbox"><canvas id="typeChart"></canvas></div>
+</div>
+
+<div class="panel">
+<h3>Severity Breakdown</h3>
+<div class="sub">Priority distribution of potential issues</div>
+<div class="chartbox"><canvas id="severityChart"></canvas></div>
+</div>
+
+</section>
+
+<div class="section">
+<h2>Explainable Detection Findings</h2>
+<div class="filters">
+<input id="search" placeholder="Search findings...">
+<select id="severityFilter">
+<option value="">All severity levels</option>
+<option>HIGH</option>
+<option>MEDIUM</option>
+<option>LOW</option>
+</select>
+</div>
+</div>
+
+<section class="panel">
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>SEVERITY</th>
+<th>DETECTION TYPE</th>
+<th>FINDING</th>
+<th>SHIPMENT</th>
+<th>EXPECTED</th>
+<th>ACTUAL</th>
+<th>POTENTIAL EXCESS</th>
+<th>DETECTED</th>
+</tr>
+</thead>
+
+<tbody id="findings">
+<tr><td colspan="8" class="empty">Loading anomaly records...</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="insight" id="recommendations">✦ Loading recommendations...</div>
+
+</section>
+
+<div class="section"><h2>How the Detection Engine Works</h2><span>Transparent rules · No fabricated AI claims</span></div>
+
+<section class="rule-grid">
+
+<div class="rule-card">
+<h3>01 · Shipment Overrun</h3>
+<p>Actual shipment cost exceeds its estimate by more than 10%.</p>
+</div>
+
+<div class="rule-card">
+<h3>02 · Route Overrun</h3>
+<p>Compares route actual cost with its estimated transportation cost.</p>
+</div>
+
+<div class="rule-card">
+<h3>03 · Fuel Price Pattern</h3>
+<p>Flags fuel purchases above the recorded fuel-type average by more than 15%, when sufficient records exist.</p>
+</div>
+
+<div class="rule-card">
+<h3>04 · Duplicate Review</h3>
+<p>Finds matching operational expense details that may indicate duplicate entries.</p>
+</div>
+
+</section>
+
+<div class="insight">
+Important: These are rule-based potential anomalies. A flag is not proof of fraud, waste or a confirmed financial loss. Verify invoices, receipts and operational context before taking action. Potential excess values are indicators, not guaranteed recoverable savings.
+</div>
+
+<footer>LOGIWISE • Explainable Cost Leakage & Anomaly Intelligence</footer>
+
+</main>
+
+<script>
+
+"use strict";
+
+const API = "/api/v1/cost-anomalies";
+
+let anomalies = [];
+let typeChart = null;
+let severityChart = null;
+
+const $ = id => document.getElementById(id);
+
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+});
+
+const safe = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+})[c]);
+
+/* =========================================
+   CSRF TOKEN HANDLING
+========================================= */
+
+async function getCsrfToken() {
+
+    const response = await fetch("/api/auth/csrf", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            "Could not obtain CSRF token. HTTP " + response.status
+        );
+    }
+
+    const data = await response.json();
+
+    if (!data.token) {
+        throw new Error("CSRF token is missing from server response.");
+    }
+
+    return data;
+}
+
+/* =========================================
+   RISK CALCULATION
+========================================= */
+
+function calculateRisk(high, medium, low) {
+
+    const rawScore = high * 25 + medium * 12 + low * 5;
+
+    return Math.min(100, rawScore);
+}
+
+/* =========================================
+   LOAD FINDINGS
+========================================= */
+
+async function loadFindings() {
+
+    try {
+
+        const response = await fetch(API, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " + response.status + ": " +
+                await response.text()
+            );
+        }
+
+        anomalies = await response.json();
+
+        render();
+
+        $("status").textContent =
+            "✓ Loaded " + anomalies.length + " stored findings.";
+
+        $("status").style.color = "#e5ffe9";
+
+    } catch (error) {
+
+        console.error("LOAD FINDINGS ERROR:", error);
+
+        $("findings").innerHTML =
+            '<tr><td colspan="8" class="empty">' +
+            'Could not load findings. Check Spring Boot and authentication.' +
+            '</td></tr>';
+
+        $("status").textContent =
+            "API error: " + error.message;
+
+        $("status").style.color = "#ffe2e7";
+    }
+}
+
+/* =========================================
+   RUN ANOMALY SCAN
+   CSRF-PROTECTED POST REQUEST
+========================================= */
+
+async function runScan() {
+
+    const button = $("scanButton");
+
+    button.disabled = true;
+    button.textContent = "⟳ Scanning...";
+
+    $("status").textContent =
+        "Initializing secure anomaly scan...";
+
+    try {
+
+        // STEP 1: Obtain the CSRF token.
+        const csrfData = await getCsrfToken();
+
+        $("status").textContent =
+            "Scanning shipments, routes, fuel and operational expenses...";
+
+        // STEP 2: Execute the backend scan.
+        const response = await fetch(API + "/scan", {
+
+            method: "POST",
+
+            credentials: "same-origin",
+
+            headers: {
+                "Content-Type": "application/json",
+                [csrfData.headerName || "X-XSRF-TOKEN"]: csrfData.token
+            }
+
+        });
+
+        if (!response.ok) {
+
+            const errorText = await response.text();
+
+            throw new Error(
+                "Scan API returned HTTP " +
+                response.status + ": " + errorText
+            );
+        }
+
+        // STEP 3: Read backend response.
+        const result = await response.json();
+
+        // STEP 4: Update findings.
+        if (Array.isArray(result.results)) {
+
+            anomalies = result.results;
+
+        } else {
+
+            const refresh = await fetch(API, {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!refresh.ok) {
+                throw new Error(
+                    "Scan completed, but findings could not be refreshed."
+                );
+            }
+
+            anomalies = await refresh.json();
+        }
+
+        // STEP 5: Refresh dashboard.
+        render();
+
+        $("status").textContent =
+            "✓ Scan completed successfully! " +
+            (result.anomaliesDetected ?? anomalies.length) +
+            " potential anomalies detected.";
+
+        $("status").style.color = "#e5ffe9";
+
+        console.log("LOGIWISE SCAN RESULT:", result);
+
+    } catch (error) {
+
+        console.error("ANOMALY SCAN ERROR:", error);
+
+        $("status").textContent =
+            "Scan failed: " + error.message;
+
+        $("status").style.color = "#ffe2e7";
+
+        alert(
+            "LOGIWISE Anomaly Scan Failed:\n\n" +
+            error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "⟳ Run Anomaly Scan";
+    }
+}
+
+/* =========================================
+   RENDER DASHBOARD
+========================================= */
+
+function render() {
+
+    const high = anomalies.filter(a =>
+        String(a.severity).toUpperCase() === "HIGH"
+    ).length;
+
+    const medium = anomalies.filter(a =>
+        String(a.severity).toUpperCase() === "MEDIUM"
+    ).length;
+
+    const low = anomalies.filter(a =>
+        String(a.severity).toUpperCase() === "LOW"
+    ).length;
+
+    const excess = anomalies.reduce((sum, a) =>
+        sum + Math.max(0, Number(a.excessAmount || 0)), 0
+    );
+
+    const expected = anomalies.reduce((sum, a) =>
+        sum + Number(a.expectedAmount || 0), 0
+    );
+
+    const actual = anomalies.reduce((sum, a) =>
+        sum + Number(a.actualAmount || 0), 0
+    );
+
+    const average = anomalies.length
+        ? excess / anomalies.length
+        : 0;
+
+    $("total").textContent = anomalies.length;
+    $("high").textContent = high;
+    $("medium").textContent = medium;
+    $("excess").textContent = money(excess);
+
+    $("expectedTotal").textContent = money(expected);
+    $("actualTotal").textContent = money(actual);
+    $("averageExcess").textContent = money(average);
+
+    // Risk score is a transparent weighted indicator.
+    const risk = calculateRisk(high, medium, low);
+
+    $("riskScore").textContent = risk + "/100";
+    $("riskCircleValue").textContent = risk;
+    $("riskProgress").style.width = risk + "%";
+
+    const degrees = risk * 3.6;
+
+    $("riskCircle").style.background =
+        "conic-gradient(#8051e7 " +
+        degrees +
+        "deg,#eeeaf6 " +
+        degrees +
+        "deg)";
+
+    let riskText = "Low indicator";
+
+    let riskHeading = "Limited flagged issues";
+
+    let riskDescription =
+        "The current rule-based indicator shows relatively few flagged issues. Continue monitoring new records.";
+
+    if (risk >= 70) {
+
+        riskText = "High indicator";
+
+        riskHeading = "Priority investigation recommended";
+
+        riskDescription =
+            "Several weighted anomaly findings are present. Review high-severity records, supporting documents and operational explanations.";
+
+    } else if (risk >= 35) {
+
+        riskText = "Moderate indicator";
+
+        riskHeading = "Some findings require attention";
+
+        riskDescription =
+            "Review the medium and high severity findings to understand the recorded cost differences.";
+
+    } else if (anomalies.length === 0) {
+
+        riskText = "No findings";
+
+        riskHeading = "Awaiting anomaly analysis";
+
+        riskDescription =
+            "No stored findings are currently available. Run a scan to evaluate the latest operational records.";
+    }
+
+    $("riskLabel").textContent = riskText;
+    $("riskHeading").textContent = riskHeading;
+    $("riskDescription").textContent = riskDescription;
+
+    // TYPE DISTRIBUTION
+    const types = {};
+
+    anomalies.forEach(a => {
+
+        const type = a.anomalyType || "UNCLASSIFIED";
+
+        types[type] = (types[type] || 0) + 1;
+    });
+
+    if (typeChart) typeChart.destroy();
+
+    if (severityChart) severityChart.destroy();
+
+    const palette = [
+        "#8051e7",
+        "#ef83b5",
+        "#ffb15c",
+        "#43cbb1",
+        "#6699ed"
+    ];
+
+    typeChart = new Chart($("typeChart"), {
+
+        type: "bar",
+
+        data: {
+
+            labels: Object.keys(types).map(x =>
+                x.replaceAll("_", " ")
+            ),
+
+            datasets: [{
+
+                label: "Findings",
+
+                data: Object.values(types),
+
+                backgroundColor: palette,
+
+                borderRadius: 7
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: { display: false }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 },
+                    grid: { color: "#f1eef7" }
+                },
+
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // SEVERITY CHART
+    severityChart = new Chart($("severityChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: ["High", "Medium", "Low"],
+
+            datasets: [{
+
+                data: [high, medium, low],
+
+                backgroundColor: [
+                    "#ed6480",
+                    "#f5ad54",
+                    "#43cbb1"
+                ],
+
+                borderColor: "#fff",
+
+                borderWidth: 3
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "67%",
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+                        boxWidth: 10,
+                        font: { size: 10 }
+                    }
+                }
+            }
+        }
+    });
+
+    // FILTER FINDINGS
+    const search = $("search").value.toLowerCase();
+
+    const severity = $("severityFilter").value;
+
+    const filtered = anomalies.filter(a =>
+
+        (!severity ||
+            String(a.severity).toUpperCase() === severity) &&
+
+        JSON.stringify(a).toLowerCase().includes(search)
+    );
+
+    $("findings").innerHTML = filtered.length
+
+        ? filtered.map(a => `
+
+            <tr>
+
+                <td>
+                    <span class="badge ${safe(String(a.severity || "LOW").toLowerCase())}">
+                        ${safe(a.severity)}
+                    </span>
+                </td>
+
+                <td>${safe(a.anomalyType)}</td>
+
+                <td>
+                    <b>${safe(a.title)}</b><br>
+
+                    <span style="color:#89869e">
+                        ${safe(a.explanation)}
+                    </span><br>
+
+                    <span style="color:#6741b5">
+                        ↳ ${safe(a.recommendation)}
+                    </span>
+                </td>
+
+                <td>${safe(a.shipmentCode || "—")}</td>
+
+                <td>${money(a.expectedAmount)}</td>
+
+                <td>${money(a.actualAmount)}</td>
+
+                <td><b>${money(a.excessAmount)}</b></td>
+
+                <td>${safe(a.detectedAt || "—")}</td>
+
+            </tr>
+
+        `).join("")
+
+        : '<tr><td colspan="8" class="empty">No findings match this filter.</td></tr>';
+
+    // RECOMMENDATIONS
+    $("recommendations").textContent = anomalies.length
+
+        ? "✦ " + high + " high-priority, " +
+          medium + " medium-priority and " + low +
+          " low-priority findings are recorded. Review the explanations and recommendations in each row. Total potential excess is " +
+          money(excess) +
+          ". This is an indicator, not confirmed savings."
+
+        : "✦ No anomalies are currently stored. Run a scan to evaluate your latest operational data.";
+}
+
+/* =========================================
+   EXPORT FINDINGS TO CSV
+========================================= */
+
+function exportCSV() {
+
+    if (!anomalies.length) {
+
+        alert("No anomaly findings available to export.");
+
+        return;
+    }
+
+    const cols = [
+
+        "severity",
+        "anomalyType",
+        "title",
+        "shipmentCode",
+        "vehicleNumber",
+        "expectedAmount",
+        "actualAmount",
+        "excessAmount",
+        "explanation",
+        "recommendation",
+        "detectedAt"
+    ];
+
+    const csv = [
+
+        cols.join(","),
+
+        ...anomalies.map(a =>
+
+            cols.map(k =>
+
+                '"' + String(a[k] ?? "").replace(/"/g, '""') + '"'
+
+            ).join(",")
+
+        )
+
+    ].join("\n");
+
+    const blob = new Blob([csv], {
+
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "LOGIWISE_Cost_Anomaly_Report.csv";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+/* =========================================
+   SEARCH AND FILTER EVENTS
+========================================= */
+
+$("search").addEventListener("input", render);
+
+$("severityFilter").addEventListener("change", render);
+
+/* =========================================
+   INITIAL PAGE LOAD
+========================================= */
+
+loadFindings();
+
+</script>
+
+</body>
+</html>
